@@ -4,7 +4,30 @@ import os
 from collections import deque
 from grid import *
 from kb.propositional import PropKB
+from kb.fol import FOLKB, proof_str
+from kb.resolution import file_proof, proof_lines
 from intel.fuse import fused_beliefs
+
+def fol_safe_proof(fol, kb, cell):
+    """Level 2 proof line for Safe(cell): FOL backward chaining, falling back to the Level 1 reason."""
+    r = fol.prove(("Safe", cell))
+    if r and r[1][1].startswith("R6"):           # only provable via the propositional bridge
+        return f"{proof_str(r[1])}  [{kb.justify_safe(cell)}]"
+    return proof_str(r[1]) if r else kb.justify_safe(cell)
+
+def log_file_located(T, kb, fol, f):
+    """Once the file cell is known: resolution proof of File(f), then FOL query Retrievable()."""
+    steps = file_proof(kb, f)
+    if steps:
+        T(f"RESOLUTION  KB |= File{f}  (refutation of ~File{f}):")
+        for line in proof_lines(steps): T("    " + line)
+    else:
+        T(f"RESOLUTION  File{f} pinned by DPLL model checking (no short signal-only refutation)")
+    fol.add_fact(("FileAt", f))
+    fol.forward_chain()                  # derives Reachable(.) for all cells joined to MP by Safe cells
+    fol.retract(("Retrievable",))        # re-derive the goal by backward chaining so the proof is shown
+    r = fol.prove(("Retrievable",))
+    T(f"FOL ASK Retrievable() -> {'YES: ' + proof_str(r[1]) if r else 'not yet (no proven-safe path)'}")
 
 def bfs(start, goals, allowed):
     """Shortest path over `allowed` cells; returns list of cells (excl. start) or None."""
@@ -72,17 +95,23 @@ def run(sim, trace_path="trace.log", intel=None):
     tr = open(trace_path, "w")
     def T(*a): print(*a, file=tr, flush=True)
     kb = PropKB()
+    fol = FOLKB()
+    file_logged = False
     intel_cfg = _load_default_intel() if intel is None else intel
     p = sim.reset()
     step = 0
     while not p["mission_over"]:
         kb.note_tremor(p["pos"], p["tremor"])
         kb.tell(p["pos"], p["tremor"], p["signal"], p["has_file"])
+        fol.tell_percept(p["pos"], p["tremor"], "NONE" if p["has_file"] else p["signal"])
         safe, mines, cands = kb.proven_safe(), kb.proven_mines(), kb.file_candidates()
+        for c in safe: fol.add_fact(("ProvenSafe", c))
         T(f"--- step {step} ---")
         T(f"PERCEPT pos={p['pos']} tremor={p['tremor']} signal={p['signal']} has_file={p['has_file']} left={p['actions_left']}")
         T("TELL   ", "; ".join(kb.told[:6]) + (" ..." if len(kb.told) > 6 else ""))
         T(f"ASK     safe={len(safe)} mines={sorted(mines)} file_candidates={len(cands)}{sorted(cands) if len(cands)<=6 else ''}")
+        if len(cands) == 1 and not file_logged:
+            log_file_located(T, kb, fol, next(iter(cands))); file_logged = True
         step += 1
         if p["has_file"] and p["pos"] == MP:
             T("ACTION  EXTRACT (carrying file, at MP)"); p = sim.step(("EXTRACT",)); continue
@@ -90,7 +119,7 @@ def run(sim, trace_path="trace.log", intel=None):
             path = bfs(p["pos"], {MP}, safe)
             why = "carry file home along proven-safe cells"
             nxt = path[0] if path else None
-            proof_line = f"{nxt} is safe: {kb.justify_safe(nxt)}" if nxt else ""
+            proof_line = f"{nxt} is safe: {fol_safe_proof(fol, kb, nxt)}" if nxt else ""
         else:
             beliefs = fused_beliefs(kb, **intel_cfg)
             tgt = choose_target(p["pos"], safe, kb.visited, cands, beliefs["file_prob"])
@@ -98,7 +127,7 @@ def run(sim, trace_path="trace.log", intel=None):
                 path = tgt[1]
                 nxt = path[0]
                 why = f"go to {tgt[0]}: {kb.justify_safe(tgt[0])}"
-                proof_line = f"{nxt} is safe: {kb.justify_safe(nxt)}"
+                proof_line = f"{nxt} is safe: {fol_safe_proof(fol, kb, nxt)}"
             else:
                 rtgt = choose_risky_target(p["pos"], safe, mines, kb.visited, cands, beliefs, p["actions_left"])
                 path = rtgt[1] if rtgt else None

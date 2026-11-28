@@ -14,6 +14,40 @@ def _parse_id(rid, report_probs):
         pass
     return None
 
+def exact_mine_probs(kb, safe, mines, n_mines=(3, 4, 5), max_frontier=20):
+    """Exact P(mine) by model counting. Frontier = unproven neighbours of tremor cells; every
+    consistent frontier assignment is weighted by the number of ways to place the remaining mines
+    in the other unknown cells, summed over the possible total mine counts (uniform prior).
+    Returns {cell: p} for all unknown cells, or None if the frontier is too large."""
+    from math import comb
+    unknown = [c for c in all_cells() if c not in safe and c not in mines]
+    # tremor constraints still unsatisfied by a proven mine: need >= 1 mine among unproven neighbours
+    cons = [[n for n in neighbours(t) if n not in safe] for t in kb.tremor_cells
+            if not any(n in mines for n in neighbours(t))]
+    frontier = sorted({n for c in cons for n in c})
+    if len(frontier) > max_frontier: return None
+    rest = len(unknown) - len(frontier)
+    w_tot, w_cell, w_rest = 0.0, {c: 0.0 for c in frontier}, 0.0
+    def rec(i, chosen):
+        nonlocal w_tot, w_rest
+        if i == len(frontier):
+            if not all(any(n in chosen for n in c) for c in cons): return
+            k = len(chosen)
+            for m in n_mines:
+                left = m - len(mines) - k
+                if left < 0 or left > rest: continue
+                w = comb(rest, left)
+                w_tot += w
+                for c in chosen: w_cell[c] += w
+                if rest: w_rest += w * left / rest
+            return
+        rec(i + 1, chosen); rec(i + 1, chosen | {frontier[i]})
+    rec(0, frozenset())
+    if w_tot == 0: return None
+    p = {c: w_rest / w_tot for c in unknown}
+    p.update({c: w_cell[c] / w_tot for c in frontier})
+    return p
+
 def fused_beliefs(kb, report_probs=None, live_csv="data/intel_live.csv", file_prior_map=None, threshold=0.5):
     """Combine KB proven facts with ML report probabilities and file priors.
     Returns dict with mine_prob, file_prob, dropped (contradicted reports), used (accepted reports).
@@ -26,8 +60,11 @@ def fused_beliefs(kb, report_probs=None, live_csv="data/intel_live.csv", file_pr
     base_mine = min(0.5, max(0.0, 4.0 - len(mines)) / unknown_count)
     p_mine = {c: (0.0 if c in safe else 1.0 if c in mines else base_mine) for c in all_cells()}
 
-    # Boost mine probability for unproven neighbours of unsatisfied tremor cells
-    for t in kb.tremor_cells:
+    exact = exact_mine_probs(kb, safe, mines)
+    if exact is not None:
+        p_mine.update(exact)
+    # Fallback heuristic (huge frontier): boost unproven neighbours of unsatisfied tremor cells
+    for t in (kb.tremor_cells if exact is None else ()):
         nbs = neighbours(t)
         if any(n in mines for n in nbs):
             continue

@@ -26,4 +26,12 @@ fuse.py: intel only as PRIORS for tie-breaks / calculated risk. Sensors beat int
 [x] D: KMeans + silhouette -> file_prior()
 Stress test (300 random mock maps): 0 deaths, 242 extracted, 58 stuck (no provable safe move -> needs risk block).
 NEXT: entails() model checking, risk block, cost threshold, regression, FOL, resolution proof, fuse.
+## PROGRESS (75% done)
+[x] entails() via DPLL model checking, risk block, cost threshold, regression, fuse
+[x] kb/fol.py: unify (occurs-check), forward_chain (fixpoint), backward_chain (proof trees); Safe / Reachable / Retrievable rules
+[x] kb/resolution.py: set-of-support refutation; trace.log shows RESOLUTION proof of File(f) + FOL ASK Retrievable()
+[x] PROOF lines in trace.log now FOL proofs (e.g. Safe(1,3) by R2[Visited(1,2), NoTremor(1,2)])
+[x] fuse.py: exact P(mine) by model counting over tremor frontier (fixed deaths from flat 0.5 guess at (2,2))
+Stress test (25 maps, new code): 0 deaths, 25 extracted, 0 stuck.  `python tools/stress_test.py N`
+NEXT (last 25%): real sim.py + CSVs, run_local real, ml_report.md numbers, README PEAS/roles, Map B trace.log, zip.
 NOTE: ML tested on SYNTHETIC data (tools/make_synthetic_data.py); rerun with the real CSVs. Delete synthetic files first.
