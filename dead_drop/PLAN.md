@@ -1,0 +1,29 @@
+# 4-HOUR PLAN  (code freeze 12:40 - zip due)
+## 9:30-9:45  Brief: pull sim.py + CSVs into data/ and root. Run `python run_local.py mock`.
+## LOGIC PAIR  (A = KB/inference, B = agent loop/BFS/trace)
+9:45-10:30  A: grid encoding + tell() rules | B: agent.py loop, BFS, trace.log format
+10:30-11:00 A: entails() by model checking over relevant cells | B: pick-cell heuristic (max candidates eliminated), carry home via visited
+11:00-12:15 Level 2: unify -> forward_chain -> backward_chain (Safe(3,4)?, Retrievable?) -> 1 resolution proof
+Milestone 11:00: Map A with ZERO risky moves. Milestone 12:15: Map B with proofs in trace.log.
+## ML PAIR  (C = classifier, D = cluster/regress + report)
+9:45-11:15  C: intel_history -> classifier, confusion matrix, ROC/AUC | D: sigint clustering
+11:15-12:15 C: cost threshold + score intel_live | D: regression on ping_calibration -> estimate file from listening_posts
+Milestone: functions return {cell: p} and a file-location prior.
+## MERGE 12:15-12:40  everyone
+fuse.py: intel only as PRIORS for tie-breaks / calculated risk. Sensors beat intel. Test Maps A & B. Fill README, ml_report.md. Zip: agent.py, kb/, intel/, trace.log, ml_report.md, README.md.
+## Risk rules
+- Fallback: if time runs short, ship Level 1 agent that works over a fancy one that crashes.
+- Hidden map has NO provably safe move: pick lowest-mine-probability cell, only when actions left allow, log justification (needed for the 5 pts).
+- Commit often; test from a clean clone before 12:30.
+## Bonus (only if spare): belief map (P(mine) heatmap), MLP vs your classifier.
+
+---
+## PROGRESS (first ~25% done)
+[x] Skeleton + mock sim + stress test (tools/stress_test.py)
+[x] A: grid encoding, tell() percept rules, own unit-propagation inference (proven safe / mines / file candidates)
+[x] B: agent loop, BFS over proven-safe cells, max-elimination target choice, carry home, trace.log (percept/TELL/ASK/proof/action)
+[x] C: classifier (LogReg vs RandomForest) + confusion matrix, ROC (roc.png), AUC
+[x] D: KMeans + silhouette -> file_prior()
+Stress test (300 random mock maps): 0 deaths, 242 extracted, 58 stuck (no provable safe move -> needs risk block).
+NEXT: entails() model checking, risk block, cost threshold, regression, FOL, resolution proof, fuse.
+NOTE: ML tested on SYNTHETIC data (tools/make_synthetic_data.py); rerun with the real CSVs. Delete synthetic files first.
