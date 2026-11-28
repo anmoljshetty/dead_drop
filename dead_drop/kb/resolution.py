@@ -50,7 +50,8 @@ def proof_lines(steps):
 def file_proof(kb, f):
     """Refutation proof that File(f) holds, using only signal-derived File clauses from a PropKB.
     Picks the smallest positive File clause containing f (a STRONG/WEAK reading) plus unit ~File facts."""
-    pos = [c for c in kb.clauses if all(l[0] == "File" and l[2] for l in c) and ("File", f, True) in c]
+    # signal clauses only (STRONG/WEAK give <= 8 cells); skip the 64-cell "at least one File" axiom
+    pos = [c for c in kb.clauses if len(c) <= 8 and all(l[0] == "File" and l[2] for l in c) and ("File", f, True) in c]
     if not pos: return None
     d = min(pos, key=len)
     units = [c for c in kb.clauses if len(c) == 1 and next(iter(c)) in {("File", x[1], False) for x in d if x[1] != f}]

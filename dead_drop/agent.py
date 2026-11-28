@@ -18,15 +18,18 @@ def fol_safe_proof(fol, kb, cell):
 def log_file_located(T, kb, fol, f):
     """Once the file cell is known: resolution proof of File(f), then FOL query Retrievable()."""
     steps = file_proof(kb, f)
-    if steps:
+    if kb.file_known == f:
+        T(f"RESOLUTION  File{f} observed directly (FOUND_FILE percept) - no proof needed")
+    elif steps:
         T(f"RESOLUTION  KB |= File{f}  (refutation of ~File{f}):")
         for line in proof_lines(steps): T("    " + line)
     else:
         T(f"RESOLUTION  File{f} pinned by DPLL model checking (no short signal-only refutation)")
     fol.add_fact(("FileAt", f))
-    fol.forward_chain()                  # derives Reachable(.) for all cells joined to MP by Safe cells
+    derived = fol.forward_chain()        # derives Reachable(.) for all cells joined to MP by Safe cells
     fol.retract(("Retrievable",))        # re-derive the goal by backward chaining so the proof is shown
     r = fol.prove(("Retrievable",))
+    for d in derived: fol.retract(d)     # keep only base facts, so later Safe() proofs show their rules
     T(f"FOL ASK Retrievable() -> {'YES: ' + proof_str(r[1]) if r else 'not yet (no proven-safe path)'}")
 
 def bfs(start, goals, allowed):
@@ -91,9 +94,12 @@ def choose_risky_target(pos, safe, mines, visited, cands, beliefs, actions_left)
             best, best_key = (c, path), key
     return best
 
-def run(sim, trace_path="trace.log", intel=None):
+def run(sim, trace_path="trace.log", intel=None, record=None):
+    """record: optional list; if given, one snapshot dict per step is appended (used by the UI replay)."""
     tr = open(trace_path, "w")
-    def T(*a): print(*a, file=tr, flush=True)
+    def T(*a):
+        print(*a, file=tr, flush=True)
+        if record: record[-1]["log"].append(" ".join(str(x) for x in a))
     kb = PropKB()
     fol = FOLKB()
     file_logged = False
@@ -106,6 +112,12 @@ def run(sim, trace_path="trace.log", intel=None):
         fol.tell_percept(p["pos"], p["tremor"], "NONE" if p["has_file"] else p["signal"])
         safe, mines, cands = kb.proven_safe(), kb.proven_mines(), kb.file_candidates()
         for c in safe: fol.add_fact(("ProvenSafe", c))
+        if record is not None:
+            b = fused_beliefs(kb, **intel_cfg)
+            record.append(dict(step=step, pos=p["pos"], tremor=p["tremor"], signal=p["signal"],
+                has_file=p["has_file"], left=p["actions_left"], safe=sorted(safe), mines=sorted(mines),
+                cands=sorted(cands), visited=sorted(kb.visited), tremor_cells=sorted(kb.tremor_cells),
+                mine_prob={f"{r},{c}": round(v, 3) for (r, c), v in b["mine_prob"].items()}, log=[]))
         T(f"--- step {step} ---")
         T(f"PERCEPT pos={p['pos']} tremor={p['tremor']} signal={p['signal']} has_file={p['has_file']} left={p['actions_left']}")
         T("TELL   ", "; ".join(kb.told[:6]) + (" ..." if len(kb.told) > 6 else ""))

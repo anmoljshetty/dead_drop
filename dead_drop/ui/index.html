@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operation Dead Drop - Mission Replay</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">Operation <span>Dead Drop</span></div>
+  <nav><a href="index.html" class="on">Mission replay</a><a href="how.html">How it works</a></nav>
+</header>
+<main>
+  <div class="toolbar">
+    <select id="mapSel" aria-label="Map"></select>
+    <span id="resultPill" class="pill"></span>
+    <span class="grow"></span>
+    <label class="tog"><input type="checkbox" id="tHeat" checked> P(mine) heatmap</label>
+    <label class="tog"><input type="checkbox" id="tProb"> show numbers</label>
+    <label class="tog"><input type="checkbox" id="tTruth"> reveal true mines</label>
+  </div>
+  <div class="toolbar">
+    <button id="bFirst" title="First step (Home)">&#x23EE;</button>
+    <button id="bPrev" title="Previous step (Left arrow)">&#x25C0;</button>
+    <button id="bPlay" class="primary" title="Play / pause (Space)">Play</button>
+    <button id="bNext" title="Next step (Right arrow)">&#x25B6;</button>
+    <button id="bLast" title="Last step (End)">&#x23ED;</button>
+    <div class="grow timeline"><input type="range" id="slider" min="0" value="0" aria-label="Step"><div class="marks" id="marks"></div></div>
+    <span class="mono" id="stepLbl"></span>
+    <select id="speed" aria-label="Speed"><option value="900">Slow</option><option value="450" selected>Normal</option><option value="150">Fast</option></select>
+  </div>
+
+  <div class="layout">
+    <div class="card">
+      <div class="banner" id="banner" hidden></div>
+      <div class="board-wrap">
+        <div class="axis y" id="axisY"></div>
+        <div class="board" id="board"></div>
+        <div class="axis x" id="axisX"></div>
+      </div>
+      <div class="legend">
+        <span><i style="background:#24543d"></i>visited</span>
+        <span><i style="background:#12271e"></i>proven safe</span>
+        <span><i style="background:#3a1517;border-color:var(--bad)"></i>proven mine</span>
+        <span><i style="border:2px dashed var(--warn)"></i>file candidate (&le;12 left)</span>
+        <span><i style="background:rgba(242,85,90,.45)"></i>P(mine)</span>
+        <span style="color:var(--warn)">&#x2248; tremor</span>
+        <span><i style="background:var(--info);border-radius:50%"></i>agent</span>
+        <span><i style="background:var(--warn);border-radius:50%"></i>carrying file</span>
+        <span><i style="border:2px solid var(--info)"></i>next target</span>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="stats">
+        <div class="stat"><div class="k">Position</div><div class="v" id="sPos"></div></div>
+        <div class="stat"><div class="k">Signal</div><div class="v" id="sSig"></div></div>
+        <div class="stat"><div class="k">Actions left</div><div class="v" id="sLeft"></div></div>
+        <div class="stat"><div class="k">File cands</div><div class="v" id="sCands"></div></div>
+      </div>
+      <div class="card"><h3>Decision</h3><div class="decision" id="decision"></div></div>
+      <div class="card"><h3>Reasoning trace (this step)</h3><pre class="log" id="log"></pre></div>
+    </div>
+  </div>
+</main>
+
+<script src="replay.js"></script>
+<script>
+(function () {
+  const R = window.REPLAYS || [];
+  const $ = id => document.getElementById(id);
+  const key = (r, c) => r + "," + c;
+  const has = (list, r, c) => list.some(x => x[0] === r && x[1] === c);
+  let map = null, i = 0, timer = null;
+
+  if (!R.length) { $("decision").textContent = "No replay data. Run: python tools/export_replay.py"; return; }
+  R.forEach((m, k) => $("mapSel").add(new Option(m.name, k)));
+  for (let r = 8; r >= 1; r--) $("axisY").insertAdjacentHTML("beforeend", `<span>${r}</span>`);
+  for (let c = 1; c <= 8; c++) $("axisX").insertAdjacentHTML("beforeend", `<span>${c}</span>`);
+
+  function load(k) {
+    stop(); map = R[k]; i = 0; $("mapSel").value = k;
+    $("slider").max = map.steps.length;                 // last index = final outcome frame
+    const ok = map.result.last === "EXTRACTED";
+    $("resultPill").className = "pill " + (ok ? "ok" : map.result.alive ? "warn" : "bad");
+    $("resultPill").textContent = `${map.result.last} - ${map.steps.length} steps - ${map.result.left} actions left`;
+    buildMarks();
+    render();
+  }
+
+  function events(s) {            // notable things logged in one step
+    const ev = [];
+    if (s.log.some(l => l.startsWith("RESOLUTION"))) {
+      const m = s.log.find(l => l.startsWith("RESOLUTION")).match(/File\((\d), (\d)\)/);
+      ev.push({ k: "file", txt: `File located at (${m[1]},${m[2]})` + (s.log.some(l => l.includes("refutation")) ? " - proved by resolution" : "") });
+    }
+    const act = s.log.find(l => l.startsWith("ACTION")) || "";
+    const risk = act.match(/calculated risk to \((\d), (\d)\) \(P\(mine\)=([\d.]+)/);
+    if (risk) ev.push({ k: "risk", txt: `Calculated risk: no provably safe move, heading for (${risk[1]},${risk[2]}) at P(mine) = ${risk[3]}` });
+    return ev;
+  }
+
+  function buildMarks() {
+    const n = map.steps.length, box = $("marks"); box.innerHTML = "";
+    const add = (idx, cls, title) => {
+      const m = document.createElement("button");
+      m.className = "mark " + cls; m.title = title; m.style.left = (100 * idx / n) + "%";
+      m.onclick = () => go(idx); box.appendChild(m);
+    };
+    map.steps.forEach((s, k) => events(s).forEach(e => add(k, e.k, `step ${k + 1}: ${e.txt}`)));
+    const pick = map.steps.findIndex(s => s.has_file);
+    if (pick >= 0) add(pick, "file", `step ${pick + 1}: file picked up`);
+    if (!map.result.alive) add(n, "dead", "agent died");
+  }
+
+  function frame() {           // steps[0..n-1], plus a synthetic final frame showing the outcome
+    if (i < map.steps.length) return { s: map.steps[i], final: false };
+    const last = map.steps[map.steps.length - 1];
+    return { s: Object.assign({}, last, { pos: map.result.pos, has_file: map.result.has_file, left: map.result.left,
+      visited: last.visited.concat([map.result.pos]), log: [`END alive=${map.result.alive} last=${map.result.last} actions_left=${map.result.left}`] }), final: true };
+  }
+
+  function render() {
+    const { s, final } = frame();
+    const heat = $("tHeat").checked, nums = $("tProb").checked, truth = $("tTruth").checked;
+    const actLine = s.log.find(l => l.startsWith("ACTION")) || "";
+    const risky = actLine.includes("calculated risk");
+    const tm = actLine.match(/to \((\d), (\d)\)/);
+    const tgt = final ? null : tm ? [+tm[1], +tm[2]] : (s.has_file && !final ? [1, 1] : null);
+    const dir = final ? null : (actLine.match(/MOVE ([NESW])/) || [])[1];
+    const b = $("board"); b.innerHTML = "";
+    for (let r = 8; r >= 1; r--) for (let c = 1; c <= 8; c++) {
+      const d = document.createElement("div"); d.className = "cell";
+      const visited = has(s.visited, r, c), mine = has(s.mines, r, c), safe = has(s.safe, r, c);
+      if (visited) d.classList.add("visited"); else if (mine) d.classList.add("mine"); else if (safe) d.classList.add("safe");
+      if (!s.has_file && s.cands.length <= 12 && has(s.cands, r, c)) d.classList.add("cand");
+      if (truth && has(map.mines, r, c)) d.classList.add("trueMine");
+      let html = (r === 1 && c === 1) ? `<span class="lbl">MP</span>` : "";
+      const p = s.mine_prob[key(r, c)] ?? 0;
+      if (heat && !visited && !mine && !safe && p > 0.02) html += `<div class="heat" style="opacity:${(0.9 * p).toFixed(2)}"></div>`;
+      if (nums && !visited && !safe && !mine) html += `<span class="p">${p.toFixed(2)}</span>`;
+      if (mine) html += `<span class="sym" style="color:var(--bad)">&#x2715;</span>`;
+      if (has(s.tremor_cells, r, c)) html += `<span class="tremor" title="tremor felt here">&#x2248;</span>`;
+      if (truth && map.file[0] === r && map.file[1] === c && !s.has_file) html += `<span class="sym" title="true file location">&#x1F4C1;</span>`;
+      if (tgt && tgt[0] === r && tgt[1] === c) d.classList.add(risky ? "target-risk" : "target");
+      if (s.pos[0] === r && s.pos[1] === c) {
+        const cls = final && !map.result.alive ? "dead" : s.has_file ? "carry" : "";
+        html += `<div class="agent ${cls}">${s.has_file ? "F" : ""}</div>`;
+        if (dir) html += `<span class="arrow arrow-${dir}">&#x25B2;</span>`;
+      }
+      d.innerHTML = html;
+      d.title = `(${r},${c})  P(mine)=${p.toFixed(3)}` + (visited ? "  visited" : safe ? "  proven safe" : mine ? "  proven mine" : "");
+      b.appendChild(d);
+    }
+    $("sPos").textContent = `(${s.pos[0]},${s.pos[1]})`;
+    $("sSig").textContent = s.has_file ? "carrying" : s.signal + (s.tremor ? " ≈" : "");
+    $("sLeft").textContent = s.left;
+    $("sCands").textContent = s.has_file ? "found" : s.cands.length;
+    $("slider").value = i;
+    $("stepLbl").textContent = final ? "end" : `step ${i + 1}/${map.steps.length}`;
+
+    const act = actLine || s.log.find(l => l.startsWith("END")) || "";
+    const ev = final ? [] : events(s);
+    if (s.has_file && i > 0 && !map.steps[i - 1].has_file && !final) ev.unshift({ k: "file", txt: "File picked up - carrying it home along proven-safe cells" });
+    if (final) ev.push({ k: map.result.alive ? "file" : "dead", txt: map.result.last === "EXTRACTED" ? "Mission complete - file extracted at MP" : "Mission over: " + map.result.last });
+    $("banner").hidden = !ev.length;
+    $("banner").className = "banner " + (ev[0] ? ev[0].k : "");
+    $("banner").textContent = ev.map(e => e.txt).join("  ·  ");
+    $("decision").innerHTML = final
+      ? (map.result.last === "EXTRACTED" ? "<b>Mission complete.</b> File extracted at the meeting point." : `Mission over: <b style="color:var(--bad)">${map.result.last}</b>`)
+      : esc(act.replace(/^ACTION\s+/, "")).replace(/^(MOVE \w|EXTRACT)/, "<b>$1</b>") +
+        (risky ? ` <span class="pill warn">calculated risk</span>` : act.startsWith("ACTION  MOVE") ? ` <span class="pill ok">provably safe</span>` : "");
+    $("log").innerHTML = s.log.map(l => {
+      const tag = (l.match(/^\s*(PERCEPT|TELL|ASK|PROOF|ACTION|RESOLUTION|FOL|END)/) || [])[1] || "";
+      const cls = tag === "RESOLUTION" ? "RES" : tag;
+      return `<span class="t-${cls}">${esc(l)}</span>`;
+    }).join("\n") || '<span class="muted">(no log lines)</span>';
+  }
+  const esc = t => t.replace(/[&<>]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[ch]));
+
+  function go(n) { i = Math.max(0, Math.min(map.steps.length, n)); render(); if (i === map.steps.length) stop(); }
+  function stop() { clearInterval(timer); timer = null; $("bPlay").textContent = "Play"; }
+  function play() {
+    if (timer) return stop();
+    if (i >= map.steps.length) i = 0;
+    $("bPlay").textContent = "Pause";
+    timer = setInterval(() => go(i + 1), +$("speed").value);
+  }
+
+  $("mapSel").onchange = e => load(+e.target.value);
+  $("bFirst").onclick = () => go(0); $("bLast").onclick = () => go(map.steps.length);
+  $("bPrev").onclick = () => go(i - 1); $("bNext").onclick = () => go(i + 1);
+  $("bPlay").onclick = play;
+  $("speed").onchange = () => { if (timer) { stop(); play(); } };
+  $("slider").oninput = e => go(+e.target.value);
+  ["tHeat", "tProb", "tTruth"].forEach(id => $(id).onchange = render);
+  document.addEventListener("keydown", e => {
+    if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT" && e.target.type === "range") return;
+    if (e.key === "ArrowRight") go(i + 1); else if (e.key === "ArrowLeft") go(i - 1);
+    else if (e.key === " ") { e.preventDefault(); play(); } else if (e.key === "Home") go(0); else if (e.key === "End") go(map.steps.length);
+  });
+  load(0);
+})();
+</script>
+</body>
+</html>

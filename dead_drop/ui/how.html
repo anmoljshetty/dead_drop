@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operation Dead Drop - How it works</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">Operation <span>Dead Drop</span></div>
+  <nav><a href="index.html">Mission replay</a><a href="how.html" class="on">How it works</a></nav>
+</header>
+<main class="prose">
+  <h1>How the agent works</h1>
+  <p class="muted">A knowledge-based agent crosses a minefield it cannot see. It finds a hidden file and carries it back to the
+  meeting point. It moves only onto cells it can <em>prove</em> are safe. It takes a risk only when no safe move is left,
+  and then it picks the cell with the lowest exact probability of holding a mine.</p>
+
+  <h2>1. The mission</h2>
+  <table>
+    <tr><th>Performance</th><td>+25 extract the file, +8 stay alive, efficiency; -50 step on a mine, -30 no file, -1 per detour</td></tr>
+    <tr><th>Environment</th><td>8&times;8 grid; 3&ndash;5 hidden mines and 1 hidden file. The meeting point (MP) is (1,1); MP, (1,2) and (2,1) never hold a mine</td></tr>
+    <tr><th>Actuators</th><td><code>MOVE N/E/S/W</code>, <code>EXTRACT</code></td></tr>
+    <tr><th>Sensors</th><td><b>tremor</b> (a mine is orthogonally adjacent) &middot; <b>signal</b> STRONG = file 1 step away, WEAK = 2 steps, NONE = not within 2 &middot; position &middot; last result</td></tr>
+    <tr><th>Properties</th><td>Partially observable (mines are only sensed indirectly) &middot; deterministic (moves always succeed) &middot; static &middot; discrete &middot; single-agent</td></tr>
+  </table>
+
+  <h2>2. One step of the loop</h2>
+  <figure>
+    <svg viewBox="0 0 880 250" width="100%" role="img" aria-label="Agent loop: percept, tell, ask, plan, act; intel feeds beliefs used only when no safe move exists">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8b98a8"/></marker></defs>
+      <style>
+        .bx{fill:#151b23;stroke:#2a3441;stroke-width:1.5}.hl{stroke:#4cc38a}.wn{stroke:#f0b34a}
+        .t{fill:#e6edf3;font:600 14px system-ui,sans-serif}.s{fill:#8b98a8;font:12px system-ui,sans-serif}
+        .ln{stroke:#8b98a8;stroke-width:1.5;fill:none;marker-end:url(#ar)}
+      </style>
+      <rect class="bx" x="10" y="30" width="130" height="64" rx="8"/><text class="t" x="24" y="56">Percept</text><text class="s" x="24" y="76">tremor, signal, pos</text>
+      <rect class="bx hl" x="180" y="30" width="150" height="64" rx="8"/><text class="t" x="194" y="56">TELL the KB</text><text class="s" x="194" y="76">percept &rarr; clauses</text>
+      <rect class="bx hl" x="370" y="30" width="170" height="64" rx="8"/><text class="t" x="384" y="56">ASK the KB</text><text class="s" x="384" y="76">safe? mine? file where?</text>
+      <rect class="bx" x="580" y="30" width="130" height="64" rx="8"/><text class="t" x="594" y="56">Plan (BFS)</text><text class="s" x="594" y="76">only via safe cells</text>
+      <rect class="bx" x="750" y="30" width="122" height="64" rx="8"/><text class="t" x="764" y="56">Act</text><text class="s" x="764" y="76">MOVE / EXTRACT</text>
+      <path class="ln" d="M140,62 H176"/><path class="ln" d="M330,62 H366"/><path class="ln" d="M540,62 H576"/><path class="ln" d="M710,62 H746"/>
+      <path class="ln" d="M810,94 V130 H75 V98"/><text class="s" x="380" y="124">next percept from the simulator</text>
+      <rect class="bx wn" x="370" y="168" width="340" height="64" rx="8"/><text class="t" x="384" y="194">Beliefs: P(mine), P(file)</text><text class="s" x="384" y="214">exact model counting + ML intel priors (risk only)</text>
+      <rect class="bx" x="10" y="168" width="300" height="64" rx="8"/><text class="t" x="24" y="194">Intel (ML)</text><text class="s" x="24" y="214">report classifier &middot; SIGINT clusters &middot; regression</text>
+      <path class="ln" d="M310,200 H366"/><path class="ln" d="M645,168 V98"/><text class="s" x="652" y="148">used when no proven-safe move</text>
+    </svg>
+    <figcaption>Logic comes first. Machine-learned intel only breaks ties or ranks risky cells. It never overrides a sensor reading.</figcaption>
+  </figure>
+
+  <h2>3. Level 1 &mdash; propositional knowledge base</h2>
+  <p>Each cell has two symbols, <code>Mine(r,c)</code> and <code>File(r,c)</code>. The percepts become clauses (<a href="../kb/propositional.py"><code>kb/propositional.py</code></a>):</p>
+  <pre>Tremor at c      &rArr;  Mine(n1) v Mine(n2) v ...      (some neighbour holds a mine)
+No tremor at c   &rArr;  ~Mine(n) for every neighbour n
+STRONG at c      &rArr;  File is in a cell at distance exactly 1;  WEAK: exactly 2
+NONE at c        &rArr;  ~File(x) for every x within distance 2
+Exactly one File;  no cell holds both a Mine and the File;  MP, (1,2), (2,1) hold no mine</pre>
+  <p>Inference is our own code. <b>Unit propagation</b> settles most cells cheaply. For cells next to a tremor,
+  <b>DPLL model checking</b> decides <code>KB &#8872; ~Mine(c)</code> by checking that <code>KB &and; Mine(c)</code> is unsatisfiable.
+  A cell counts as <em>proven safe</em> only when the KB entails that it holds no mine.</p>
+
+  <h2>4. Level 2 &mdash; first-order logic</h2>
+  <p><a href="../kb/fol.py"><code>kb/fol.py</code></a> stores Horn clauses with variables. It has its own <b>unification</b> (with an occurs check),
+  <b>forward chaining</b> to a fixpoint, and <b>backward chaining</b> that returns a proof tree.</p>
+  <pre>R1  Safe(?x)       &lArr; Visited(?x)
+R2  Safe(?x)       &lArr; Adjacent(?x,?y) &and; Visited(?y) &and; NoTremor(?y)
+R3  Eliminated(?x) &lArr; Visited(?y) &and; NoSignal(?y) &and; Within2(?x,?y)
+R4  Reachable(?x)  &lArr; Safe(?x) &and; Adjacent(?x,?y) &and; Reachable(?y)        Reachable(MP) is a fact
+R5  Retrievable()  &lArr; FileAt(?f) &and; Reachable(?f)
+R6  Safe(?x)       &lArr; ProvenSafe(?x)                    (bridge from the Level 1 DPLL results)</pre>
+  <p>Every move in <code>trace.log</code> comes with its proof:</p>
+  <pre>PROOF   (3, 3) is safe: Safe(3, 3) by R2[Visited(2, 3), NoTremor(2, 3)]
+FOL ASK Retrievable() -&gt; YES: Retrievable() by R5[FileAt(4, 7), Reachable(4, 7)]</pre>
+  <p class="muted">R4's body puts <code>Safe(?x)</code> first on purpose. With <code>Reachable(?y)</code> first, backward chaining
+  would follow every path across the grid, and the search grows exponentially.</p>
+
+  <h2>5. Resolution proof of the file's location</h2>
+  <p>Once only one file candidate is left, <a href="../kb/resolution.py"><code>kb/resolution.py</code></a> proves it by refutation.
+  It adds the negated goal and resolves until it reaches the empty clause. It uses <em>set-of-support</em>, so every step
+  involves the goal, and <em>unit preference</em>, so the proof stays short. Real output from Map A:</p>
+  <pre>KB |= File(4, 7)  (refutation of ~File(4, 7)):
+ 1. ~File(4, 7)  +  File(3, 6) v File(4, 5) v File(4, 7) v File(5, 6)  =&gt;  File(3, 6) v File(4, 5) v File(5, 6)
+ 2. File(3, 6) v File(4, 5) v File(5, 6)  +  ~File(3, 6)  =&gt;  File(4, 5) v File(5, 6)
+ 3. File(4, 5) v File(5, 6)  +  ~File(4, 5)  =&gt;  File(5, 6)
+ 4. File(5, 6)  +  ~File(5, 6)  =&gt;  {}</pre>
+  <p class="muted">The four-cell clause comes from a STRONG reading. The three unit clauses come from NONE readings elsewhere.</p>
+
+  <h2>6. When nothing is provably safe: calculated risk</h2>
+  <p>Some maps give no provably safe move at all. The agent then works out the <b>exact</b> probability that each frontier cell
+  holds a mine (<a href="../intel/fuse.py"><code>intel/fuse.py</code></a>, <code>exact_mine_probs</code>):</p>
+  <ol>
+    <li>The <em>frontier</em> is every unproven neighbour of a tremor cell that no proven mine explains yet.</li>
+    <li>It lists every mine/no-mine assignment of the frontier in which every tremor has at least one adjacent mine.</li>
+    <li>It weights each assignment by <code>C(rest, M &minus; known &minus; k)</code>, the number of ways to place the remaining mines in the unconstrained cells, summed over M &isin; {3,4,5}.</li>
+    <li>P(mine) for a cell is the weight of the assignments with a mine in that cell, divided by the total weight.</li>
+  </ol>
+  <div class="steps">
+    <div class="card"><span class="num">BEFORE</span><b>Flat guess: 26 deaths in 300 maps</b>Suppose (1,2) and (2,1) both tremor. Every unknown neighbour got P = 0.5, and the agent stepped onto (2,2).</div>
+    <div class="card"><span class="num">AFTER</span><b>Exact count: 0.12 instead of 0.5</b>A single mine at (2,2) explains both tremors, so (2,2) is very likely a mine. The agent goes round through (3,1) at P = 0.12.</div>
+    <div class="card"><span class="num">RULE</span><b>Only when it is affordable</b>It takes a risky move only if <code>path + distance home &le; actions left</code>, and it writes the probability to the trace.</div>
+  </div>
+
+  <h2>7. Intel from machine learning (priors only)</h2>
+  <table>
+    <tr><th>Piece</th><th>What it does</th><th>How the agent uses it</th></tr>
+    <tr><td><a href="../intel/classifier.py">classifier.py</a></td><td>Logistic regression vs. random forest on <code>intel_history.csv</code>: P(report accurate). Confusion matrix, ROC/AUC.</td><td>Scores the live intel reports</td></tr>
+    <tr><td><a href="../intel/threshold.py">threshold.py</a></td><td>Picks the trust threshold that minimises expected cost (false trust costs 50, a missed file costs 30)</td><td>Ignores reports below the threshold</td></tr>
+    <tr><td><a href="../intel/cluster.py">cluster.py</a></td><td>KMeans on SIGINT pings, k chosen by silhouette score &rarr; Gaussian prior on the file location</td><td>Tie-break between equally good safe cells</td></tr>
+    <tr><td><a href="../intel/regression.py">regression.py</a></td><td><code>strength ~ distance + foliage</code>, inverted at the listening posts to trilaterate the file</td><td>Another prior on the file location</td></tr>
+    <tr><td><a href="../intel/fuse.py">fuse.py</a></td><td>Combines everything. <b>Sensors beat intel</b>: it drops any report the KB contradicts</td><td>Ranks risky cells and breaks ties</td></tr>
+  </table>
+
+  <h2>8. Results</h2>
+  <table>
+    <tr><th>Stress test (random valid mock maps)</th><th>Maps</th><th>Died</th><th>Extracted</th><th>Stuck</th></tr>
+    <tr><td>Before: flat 0.5 risk heuristic</td><td>300</td><td>26</td><td>273</td><td>1</td></tr>
+    <tr><td>After: exact model counting</td><td>300</td><td id="afterDied">&mdash;</td><td id="afterExt">&mdash;</td><td id="afterStuck">&mdash;</td></tr>
+  </table>
+
+  <h2>9. Run it yourself</h2>
+  <pre>pip install -r requirements.txt
+python run_local.py mock              # one map, writes trace.log
+python tools/stress_test.py 50        # N random maps: deaths / extracted / stuck
+python tools/export_replay.py 5       # regenerate ui/replay.js (+5 random maps)
+# then open ui/index.html in a browser</pre>
+</main>
+</body>
+</html>
