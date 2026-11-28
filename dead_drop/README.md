@@ -1,20 +1,82 @@
 # Operation Dead Drop - Team ____
-## Run
-pip install -r requirements.txt; copy sim.py + CSVs (data/) ; `python run_local.py real`
-## Environment (PEAS)
-- Performance measure: (+25 extract, +8 alive, efficiency; -50 mine, -30 no file, -1 detour)
-- Environment: 8x8 grid, hidden 3-5 mines + 1 file
-- Actuators: MOVE N/E/S/W, EXTRACT
-- Sensors: tremor, signal (STRONG/WEAK/NONE), pos, last_result
-- Properties: partially observable / deterministic / static / discrete (justify each)
+
+A knowledge-based agent that crosses a minefield it cannot see, finds a hidden file and brings it back
+to the Mission Point. It moves only onto cells its own logic **proves** safe. When nothing is provably
+safe it takes the move with the lowest **exact** mine probability, and only if it can still get home.
+Machine-learned intel orders the exploration but never overrides a sensor.
+
 ## Roles
-Logic pair: ____ , ____   |  ML pair: ____ , ____
+| Pair | Members | Owned |
+|---|---|---|
+| Logic | ____ , ____ | `kb/` (propositional KB + DPLL, FOL chaining, resolution), `agent.py` loop / BFS / trace |
+| ML | ____ , ____ | `intel/` (classifier, cost threshold, clustering, regression, fusion), `ml_report.md` |
+
+## Run
+```
+pip install -r requirements.txt
+python run_practice.py map_A            # kit runner: result + picture of the sector
+python run_practice.py map_B --trace
+python run_local.py real map_B          # writes trace.log (the submitted trace is map B)
+```
+Practice results: **map A extracted in 15 actions, map B in 71**, alive on both, about 7 s per map
+(the scorer allows 30 s).
+
+## Environment (PEAS)
+| | |
+|---|---|
+| **Performance** | +25 file extracted, +8 alive, efficiency (actions left); -50 mine, -30 no file, -1 per wasted action |
+| **Environment** | 8x8 grid, 3-5 hidden mines, 1 hidden file; MP (1,1), (1,2) and (2,1) always clear; 100 actions |
+| **Actuators** | `("MOVE", N/E/S/W)`, `("EXTRACT",)` |
+| **Sensors** | `tremor` (mine in a 4-neighbour), `signal` STRONG/WEAK/NONE (file at distance 1 / 2 / 3+), `pos`, `has_file`, `last_result`, `actions_left` |
+
+Properties, each justified:
+- **Partially observable.** Mines and the file are never seen directly, only through tremor and signal, so the agent has to keep a knowledge base about cells it has not visited.
+- **Deterministic.** A move always goes exactly where it says (or is BLOCKED at the edge), and percepts carry no noise. The only uncertainty is about the hidden map, never about the effect of an action.
+- **Static.** Mines and the file do not move while the agent thinks, so it can deliberate as long as the time limit allows.
+- **Discrete.** There are 64 cells, 5 actions and a handful of percept values.
+- **Sequential.** Each move changes what the agent can sense next, and an earlier mistake (a mine) ends the episode.
+- **Single-agent.** Nothing else acts in the world.
+- **Known rules.** The physics is in `sim.py`; only the map is unknown.
+
+## How it works (details in `ui/how.html`)
+1. **Percept -> TELL.** `kb/propositional.py` turns each percept into clauses: Tremor <=> OR of neighbour mines; STRONG/WEAK <=> file at distance 1/2; NONE -> no file within 2; exactly one file; MP area clear.
+2. **ASK.** Our own unit propagation plus **DPLL model checking** (`entails`: KB & ~q is unsatisfiable) gives the proven-safe cells, proven mines and file candidates.
+3. **Level 2.** `kb/fol.py` has our own unification (with occurs check), forward chaining and backward chaining with proof trees. Every PROOF line in `trace.log` is an FOL proof such as `Safe(3, 3) by R2[Visited(2, 3), NoTremor(2, 3)]`. Once the file is located, the agent asks `Retrievable()`.
+4. **Resolution.** `kb/resolution.py` refutes `~File(f)` with set-of-support resolution and prints each step of the proof.
+5. **Plan.** BFS runs over proven-safe cells only. The next cell to explore is the one whose signal reading would test the most file-prior mass.
+6. **Calculated risk.** When no safe move exists, `intel/fuse.py` counts every mine layout consistent with the tremors to get the exact P(mine). The agent then takes the lowest-risk frontier cell, and only if the path plus the way home fits in the actions left.
+7. **Intel (ML, priors only).** A logistic-regression trust score per report with a cost-based threshold (0.65); KMeans on SIGINT pings; a regression of strength on distance and foliage, used to trilaterate the file from the listening posts. Reports the KB contradicts are dropped. See `ml_report.md`.
+
+No z3, pysat, sympy.logic or pyDatalog: all inference is in `kb/`. scikit-learn is used only in `intel/`.
+
+## Results
+| Test | Result |
+|---|---|
+| Kit map A | extracted, 15 actions (85 left) |
+| Kit map B | extracted, 71 actions (29 left); `trace.log` |
+| 300 random mock maps (`tools/stress_test.py`) | 294 extracted, 4 died, 2 stuck (was 26 deaths before exact model counting) |
+
 ## Files
-agent.py, kb/ (prop, fol, resolution), intel/, trace.log (Map B), ml_report.md
-## UI (mission replay + "how it works")
-`python tools/export_replay.py [N]` runs the agent on the demo maps (+N random ones) and writes `ui/replay.js`.
-Then open `ui/index.html` in a browser (no server): step through a mission on the 8x8 grid with the
-P(mine) heatmap, proven safe cells/mines, file candidates and the TELL/ASK/PROOF trace for each step.
-`ui/how.html` explains the agent: PEAS, propositional KB + DPLL, FOL chaining, resolution, calculated risk, ML intel.
-## Tests
-`python tools/stress_test.py [N]` - N random mock maps; prints deaths / extracted / stuck.
+| Path | What |
+|---|---|
+| `agent.py` | `run(sim)`: the TELL / ASK / plan / act loop; writes `trace.log` |
+| `grid.py` | grid helpers |
+| `kb/propositional.py` | Level 1 KB: clauses, unit propagation, DPLL `entails` |
+| `kb/fol.py` | Level 2: unify, forward_chain, backward_chain, proof trees |
+| `kb/resolution.py` | resolution refutation proofs |
+| `intel/` | classifier, threshold, cluster, regression, fuse; `models.pkl` (pre-trained) |
+| `trace.log` | map B run: PERCEPT / TELL / ASK / PROOF / RESOLUTION / ACTION per step |
+| `ml_report.md`, `roc.png` | one-page ML report (generated by `tools/make_report.py`) |
+| `ui/index.html`, `ui/how.html` | mission replay and how-it-works pages (open in a browser) |
+| `sim.py`, `run_practice.py`, `maps/`, `data/`, `KIT_README.md` | organisers' kit (unchanged) |
+| `tools/` | mock sim, stress test, model training, report, replay export, zip builder |
+
+## Rebuild everything
+```
+python tools/train_models.py       # intel/models.pkl
+python tools/make_report.py        # ml_report.md + roc.png
+python run_local.py real map_B     # trace.log
+python tools/export_replay.py      # ui/replay.js
+python tools/stress_test.py 50     # deaths / extracted / stuck on random maps
+python tools/make_zip.py           # submission zip
+```

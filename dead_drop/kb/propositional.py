@@ -27,6 +27,7 @@ class PropKB:
         for c in cells:                                # no cell holds both
             self._add([L("Mine", c, False), L("File", c, False)])
         self._cache = None
+        self._memo = {}
 
     def _add(self, lits, why=""):
         cl = frozenset(lits)
@@ -34,6 +35,7 @@ class PropKB:
             self._seen.add(cl)
             self.clauses.append(cl)
             self._cache = None
+            self._memo = {}          # every derived answer depends on the clause set
         if why: self.told.append(why)
 
     def tell(self, pos, tremor, signal, has_file):
@@ -104,17 +106,23 @@ class PropKB:
             if self._dpll(clauses, nxt): return True
         return False
 
+    def _active(self, name, base):
+        """Clauses about symbol `name` only, not yet satisfied by unit propagation (cached).
+        Dropping the other clauses gives a WEAKER KB, so anything it entails the full KB
+        entails too: the shortcut is sound (it may only miss a few rare proofs)."""
+        k = ("active", name)
+        if k not in self._memo:
+            self._memo[k] = [cl for cl in self.clauses
+                             if all(n == name for (n, _, _) in cl)
+                             and not any(base.get((n, c)) == s for (n, c, s) in cl)]
+        return self._memo[k]
+
     def entails(self, literal):
-        """Return True iff KB |= literal via DPLL model checking over unresolved cells."""
+        """Return True iff KB |= literal: DPLL model checking shows KB & ~literal is unsatisfiable."""
         base = self.propagate()
         sym = (literal[0], literal[1])
         if sym in base: return base[sym] == literal[2]
-        # Filter to clauses not already satisfied by base
-        active = []
-        for cl in self.clauses:
-            if any(base.get((n, c)) == s for (n, c, s) in cl): continue
-            active.append(cl)
-        active.append(frozenset([literal[0:2] + (not literal[2],)]))
+        active = self._active(literal[0], base) + [frozenset([literal[0:2] + (not literal[2],)])]
         return not self._dpll(active, base)
 
     def _frontier_cells(self, base):
@@ -125,26 +133,38 @@ class PropKB:
         return f
 
     def proven_safe(self):
+        if "safe" in self._memo: return set(self._memo["safe"])
         v = self.propagate()
         safe = {c for c in all_cells() if v.get(("Mine", c)) is False}
         for c in self._frontier_cells(v):
             if self.entails(L("Mine", c, False)): safe.add(c)
-        return safe
+        self._memo["safe"] = safe
+        return set(safe)
 
     def proven_mines(self):
+        if "mines" in self._memo: return set(self._memo["mines"])
         v = self.propagate()
         mines = {c for c in all_cells() if v.get(("Mine", c)) is True}
         for c in self._frontier_cells(v):
             if self.entails(L("Mine", c, True)): mines.add(c)
-        return mines
+        self._memo["mines"] = mines
+        return set(mines)
 
     def file_candidates(self):
+        """Cells that can still hold the file. Exactly one File exists, so the file cell must
+        appear in EVERY positive File clause (each STRONG/WEAK reading), must not be ruled out
+        by a unit clause, and cannot be a proven mine. Equivalent to asking
+        entails(~File(c)) for each cell, but linear instead of one DPLL call per cell."""
         if self.file_known: return {self.file_known}
+        if "cands" in self._memo: return set(self._memo["cands"])
         v = self.propagate()
         cands = {c for c in all_cells() if v.get(("File", c)) is not False}
-        if len(cands) > 1:
-            cands = {c for c in cands if not self.entails(L("File", c, False))}
-        return cands
+        for cl in self.clauses:
+            if cl and all(n == "File" and s for (n, _, s) in cl):
+                cands &= {c for (_, c, _) in cl}
+        cands -= self.proven_mines()
+        self._memo["cands"] = cands
+        return set(cands)
 
     def justify_safe(self, cell):
         """Short human-readable proof that cell is safe (for trace.log)."""

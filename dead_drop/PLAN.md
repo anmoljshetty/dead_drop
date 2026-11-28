@@ -35,3 +35,13 @@ NEXT: entails() model checking, risk block, cost threshold, regression, FOL, res
 Stress test (300 maps): before 26 deaths / 273 extracted / 1 stuck -> after 4 deaths / 294 extracted / 2 stuck.  `python tools/stress_test.py N`
 NEXT (last 25%): real sim.py + CSVs, run_local real, ml_report.md numbers, README PEAS/roles, Map B trace.log, zip.
 NOTE: ML tested on SYNTHETIC data (tools/make_synthetic_data.py); rerun with the real CSVs. Delete synthetic files first.
+
+## PROGRESS (100% - code complete)
+[x] Kit integrated: sim.py, maps/, data/. Agent reads intel via sim.data_path / sim.map_path
+[x] Real maps: A extracted in 15 actions, B in 71 (trace.log = map B), ~7 s/map (limit 30 s)
+[x] Speed: 33 s -> 7 s (file candidates without per-cell DPLL, memoised KB queries, FOL arg index)
+[x] ML on real data: logreg AUC 0.787, threshold 0.65, regression R^2 0.974; prior top cell = true file on A and B
+[x] Exploration ordered by file-prior mass (A 33->15, B 79->71 actions)
+[x] ml_report.md + roc.png (tools/make_report.py), models.pkl (tools/train_models.py)
+[x] README (PEAS + justifications), UI replays of real maps, tools/make_zip.py, zip tested standalone with the kit
+TODO (team): fill team name + roles in README.md, then `python tools/make_zip.py` and submit.

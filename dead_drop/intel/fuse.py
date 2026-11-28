@@ -3,7 +3,7 @@ High-trust CLEAR/MINE reports -> soft priors for choosing risky cells ONLY.
 Never override a percept-proven fact. Drop any report contradicted by KB."""
 import csv
 import os
-from grid import all_cells, neighbours
+from grid import all_cells, neighbours, D
 
 def _parse_id(rid, report_probs):
     if rid in report_probs: return rid
@@ -48,13 +48,13 @@ def exact_mine_probs(kb, safe, mines, n_mines=(3, 4, 5), max_frontier=20):
     p.update({c: w_cell[c] / w_tot for c in frontier})
     return p
 
-def fused_beliefs(kb, report_probs=None, live_csv="data/intel_live.csv", file_prior_map=None, threshold=0.5):
+def fused_beliefs(kb, report_probs=None, live_csv=None, file_prior_map=None, threshold=0.5, safe=None, mines=None, cands=None):
     """Combine KB proven facts with ML report probabilities and file priors.
     Returns dict with mine_prob, file_prob, dropped (contradicted reports), used (accepted reports).
     """
-    safe = kb.proven_safe()
-    mines = kb.proven_mines()
-    cands = kb.file_candidates()
+    safe = kb.proven_safe() if safe is None else safe
+    mines = kb.proven_mines() if mines is None else mines
+    cands = kb.file_candidates() if cands is None else cands
 
     unknown_count = max(1, 64 - len(safe) - len(mines))
     base_mine = min(0.5, max(0.0, 4.0 - len(mines)) / unknown_count)
@@ -80,6 +80,7 @@ def fused_beliefs(kb, report_probs=None, live_csv="data/intel_live.csv", file_pr
         p_file[c] = float(file_prior_map.get(c, 1.0)) if file_prior_map else 1.0
 
     dropped, used = [], []
+    live_csv = live_csv or D("intel_live.csv")
     if report_probs and live_csv and os.path.exists(live_csv):
         with open(live_csv, newline="") as f:
             for row in csv.DictReader(f):

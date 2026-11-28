@@ -1,18 +1,27 @@
 """Run the agent on demo maps and write ui/replay.js for the browser UI.
 Usage:  python tools/export_replay.py            (built-in demo maps)
         python tools/export_replay.py 10         (+10 random mock maps)
+Real kit maps (maps/*.json, run with their ML intel) come first, then mock demo maps.
 Then open ui/index.html in a browser (no server needed)."""
-import json, os, random, sys
+import glob, json, os, random, sys
 sys.path.insert(0, ".")
 from grid import all_cells, ALWAYS_CLEAR
 from agent import run
 from tools.mock_sim import MockSim
+from sim import Sim
 
-DEMO_MAPS = [
-    ("Map A - straight run",      {(3, 4), (5, 2), (6, 6)},                  (4, 7)),
-    ("Map B - calculated risk",   {(2, 2), (3, 7), (7, 2)},                  (1, 7)),
-    ("Map C - five mines",        {(2, 4), (3, 6), (6, 3), (7, 4), (4, 2)},  (8, 4)),
+DEMO_MAPS = [   # mock maps (no intel files) that show specific behaviours
+    ("Mock - calculated risk",    {(2, 2), (3, 7), (7, 2)},                  (1, 7)),
+    ("Mock - five mines",         {(2, 4), (3, 6), (6, 3), (7, 4), (4, 2)},  (8, 4)),
 ]
+
+def kit_maps():
+    out = []
+    for mj in sorted(glob.glob("maps/*.json")):
+        name = os.path.splitext(os.path.basename(mj))[0]
+        m = json.load(open(mj))
+        out.append((f"Kit {name} (real sim + ML intel)", {tuple(x) for x in m["mines"]}, tuple(m["file"]), name))
+    return out
 
 def rand_maps(n, seed=1):
     rng = random.Random(seed)
@@ -25,9 +34,10 @@ def rand_maps(n, seed=1):
 
 def export(maps, out="ui/replay.js"):
     replays = []
-    for name, mines, f in maps:
+    for name, mines, f, *kit in maps:
         rec = []
-        p = run(MockSim(mines, f), trace_path=os.devnull, record=rec)
+        sim = Sim.practice(kit[0]) if kit else MockSim(mines, f)
+        p = run(sim, trace_path=os.devnull, record=rec)
         replays.append(dict(name=name, mines=sorted(mines), file=f, steps=rec,
                             result=dict(alive=p["agent_alive"], last=p["last_result"],
                                         left=p["actions_left"], pos=p["pos"], has_file=p["has_file"])))
@@ -41,4 +51,4 @@ def export(maps, out="ui/replay.js"):
 
 if __name__ == "__main__":
     extra = int(sys.argv[1]) if len(sys.argv) > 1 else 0
-    export(DEMO_MAPS + rand_maps(extra))
+    export(kit_maps() + DEMO_MAPS + rand_maps(extra))

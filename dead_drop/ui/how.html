@@ -113,6 +113,12 @@ FOL ASK Retrievable() -&gt; YES: Retrievable() by R5[FileAt(4, 7), Reachable(4, 
 
   <h2>8. Results</h2>
   <table>
+    <tr><th>Organisers' practice map (real sim.py + ML intel)</th><th>Result</th><th>Actions used</th><th>Time</th></tr>
+    <tr><td>map A</td><td>extracted, alive</td><td>15 / 100</td><td>~7 s</td></tr>
+    <tr><td>map B (<code>trace.log</code>)</td><td>extracted, alive</td><td>71 / 100</td><td>~7 s</td></tr>
+  </table>
+  <p class="muted">Ordering safe cells by ML prior mass cut map A from 33 to 15 actions and map B from 79 to 71. Safety rules were unchanged.</p>
+  <table>
     <tr><th>Stress test (random valid mock maps)</th><th>Maps</th><th>Died</th><th>Extracted</th><th>Stuck</th></tr>
     <tr><td>Before: flat 0.5 risk heuristic</td><td>300</td><td>26</td><td>273</td><td>1</td></tr>
     <tr><td>After: exact model counting</td><td>300</td><td>4</td><td>294</td><td>2</td></tr>
@@ -120,9 +126,12 @@ FOL ASK Retrievable() -&gt; YES: Retrievable() by R5[FileAt(4, 7), Reachable(4, 
 
   <h2>9. Run it yourself</h2>
   <pre>pip install -r requirements.txt
-python run_local.py mock              # one map, writes trace.log
+python run_practice.py map_B --trace  # organisers' runner on a kit map
+python run_local.py real map_B        # writes trace.log
+python tools/train_models.py          # intel/models.pkl (pre-trained, keeps runs under 30 s)
+python tools/make_report.py           # ml_report.md + roc.png
 python tools/stress_test.py 50        # N random maps: deaths / extracted / stuck
-python tools/export_replay.py 5       # regenerate ui/replay.js (+5 random maps)
+python tools/export_replay.py 5       # regenerate ui/replay.js (kit maps + 5 random mock maps)
 # then open ui/index.html in a browser</pre>
 </main>
 </body>

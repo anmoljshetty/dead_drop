@@ -1,8 +1,13 @@
 """Shared grid helpers. Cells are (row, col), 1..8. Row 1 = south, N = row+1."""
+import os
 N = 8
 DIRS = {"N": (1, 0), "S": (-1, 0), "E": (0, 1), "W": (0, -1)}
 MP = (1, 1)
 ALWAYS_CLEAR = {(1, 1), (1, 2), (2, 1)}
+
+def D(name):
+    """Path of a data CSV. Real kit -> data/ (default); set DEAD_DROP_DATA=data_synthetic to test."""
+    return os.path.join(os.environ.get("DEAD_DROP_DATA", "data"), name)
 
 def in_grid(c): return 1 <= c[0] <= N and 1 <= c[1] <= N
 def manhattan(a, b): return abs(a[0]-b[0]) + abs(a[1]-b[1])

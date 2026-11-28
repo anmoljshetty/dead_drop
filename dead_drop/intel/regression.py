@@ -5,21 +5,21 @@ import numpy as np
 import pandas as pd
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import r2_score, root_mean_squared_error
-from grid import all_cells
+from grid import all_cells, D
 
 FEATURES = ["distance", "foliage"]
 
-def fit(csv="data/ping_calibration.csv"):
+def fit(csv=None):
     """Fit LinearRegression for strength_dbm ~ distance + foliage. Returns (model, metrics_dict)."""
-    df = pd.read_csv(csv)
+    df = pd.read_csv(csv or D("ping_calibration.csv"))
     X, y = df[FEATURES], df["strength_dbm"]
     model = LinearRegression().fit(X, y)
     pred = model.predict(X)
     return model, {"r2": float(r2_score(y, pred)), "rmse": float(root_mean_squared_error(y, pred))}
 
-def estimate_file(model, posts_csv="data/listening_posts.csv", sigma=1.5):
+def estimate_file(model, posts_csv=None, sigma=1.5):
     """Invert regression on listening_posts.csv and return normalized {(row, col): prior} over grid."""
-    posts = pd.read_csv(posts_csv)
+    posts = pd.read_csv(posts_csv or D("listening_posts.csv"))
     w_dist, w_fol = model.coef_
     intercept = model.intercept_
     est = []

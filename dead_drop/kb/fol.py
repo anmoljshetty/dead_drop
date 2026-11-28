@@ -81,7 +81,8 @@ DEFAULT_RULES = [
 class FOLKB:
     def __init__(self, rules=None, geometry=True):
         self.facts, self.rules = set(), list(rules if rules is not None else DEFAULT_RULES)
-        self._idx = {}
+        self._idx = {}       # predicate -> facts
+        self._arg = {}       # (predicate, arg position, value) -> facts
         if geometry:
             for c in all_cells():
                 for n in neighbours(c): self.add_fact(("Adjacent", c, n))
@@ -92,11 +93,13 @@ class FOLKB:
     def add_fact(self, f):
         if f not in self.facts:
             self.facts.add(f); self._idx.setdefault(f[0], set()).add(f)
+            for i, a in enumerate(f[1:]): self._arg.setdefault((f[0], i, a), set()).add(f)
             return True
         return False
 
     def retract(self, f):
         self.facts.discard(f); self._idx.get(f[0], set()).discard(f)
+        for i, a in enumerate(f[1:]): self._arg.get((f[0], i, a), set()).discard(f)
 
     def tell_percept(self, pos, tremor, signal):
         self.add_fact(("Visited", pos))
@@ -111,9 +114,18 @@ class FOLKB:
         if not _vars(g):                                  # ground literal: O(1) membership test
             if g in self.facts: yield from self._match_body(rest, theta)
             return
-        for f in self._idx.get(first[0], ()):
+        for f in self._candidates(g):
             t2 = unify(first, f, theta)
             if t2 is not None: yield from self._match_body(rest, t2)
+
+    def _candidates(self, g):
+        """Facts that could unify with g: use the smallest argument index for a bound argument."""
+        best = self._idx.get(g[0], set())
+        for i, a in enumerate(g[1:]):
+            if not _vars(a):
+                s = self._arg.get((g[0], i, a), set())
+                if len(s) < len(best): best = s
+        return list(best)
 
     def forward_chain(self):
         """Apply rules to fixpoint; return set of newly derived facts."""
@@ -141,7 +153,7 @@ class FOLKB:
             if g in self.facts:
                 yield theta, (g, "fact", []); return   # one proof is enough for a ground fact
         else:
-            for f in self._idx.get(g[0], ()):
+            for f in self._candidates(g):
                 t2 = unify(g, f, theta)
                 if t2 is not None: yield t2, (f, "fact", [])
         for r in self.rules:

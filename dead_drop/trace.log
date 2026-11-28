@@ -1,0 +1,435 @@
+INTEL   trust threshold=0.65 (cost-based); trusted reports: R06=0.94, R08=0.90, R11=0.79
+INTEL   file prior (SIGINT clusters x ping regression) top cells: (8, 1)=0.35, (8, 2)=0.25, (7, 1)=0.18  [tie-breaks only; sensors win]
+--- step 0 ---
+PERCEPT pos=(1, 1) tremor=False signal=NONE has_file=False left=100
+TELL    Mine(1, 1) false (alive here); NoTremor(1, 1) -> Mine(2, 1) false; NoTremor(1, 1) -> Mine(1, 2) false; NONE(1, 1) -> File(1, 1) false; NONE(1, 1) -> File(1, 2) false; NONE(1, 1) -> File(1, 3) false ...
+ASK     safe=3 mines=[] file_candidates=58
+PROOF   (2, 1) is safe: Safe(2, 1) by R2[Visited(1, 1), NoTremor(1, 1)]
+ACTION  MOVE N  (go to (2, 1): rule: MP and its neighbours are always clear)
+--- step 1 ---
+PERCEPT pos=(2, 1) tremor=False signal=NONE has_file=False left=99
+TELL    Mine(2, 1) false (alive here); NoTremor(2, 1) -> Mine(3, 1) false; NoTremor(2, 1) -> Mine(1, 1) false; NoTremor(2, 1) -> Mine(2, 2) false; NONE(2, 1) -> File(1, 1) false; NONE(2, 1) -> File(1, 2) false ...
+ASK     safe=5 mines=[] file_candidates=55
+PROOF   (3, 1) is safe: Safe(3, 1) by R2[Visited(2, 1), NoTremor(2, 1)]
+ACTION  MOVE N  (go to (3, 1): no tremor at visited neighbour(s) [(2, 1)])
+--- step 2 ---
+PERCEPT pos=(3, 1) tremor=False signal=NONE has_file=False left=98
+TELL    Mine(3, 1) false (alive here); NoTremor(3, 1) -> Mine(4, 1) false; NoTremor(3, 1) -> Mine(2, 1) false; NoTremor(3, 1) -> Mine(3, 2) false; NONE(3, 1) -> File(1, 1) false; NONE(3, 1) -> File(2, 1) false ...
+ASK     safe=7 mines=[] file_candidates=52
+PROOF   (4, 1) is safe: Safe(4, 1) by R2[Visited(3, 1), NoTremor(3, 1)]
+ACTION  MOVE N  (go to (4, 1): no tremor at visited neighbour(s) [(3, 1)])
+--- step 3 ---
+PERCEPT pos=(4, 1) tremor=False signal=NONE has_file=False left=97
+TELL    Mine(4, 1) false (alive here); NoTremor(4, 1) -> Mine(5, 1) false; NoTremor(4, 1) -> Mine(3, 1) false; NoTremor(4, 1) -> Mine(4, 2) false; NONE(4, 1) -> File(2, 1) false; NONE(4, 1) -> File(3, 1) false ...
+ASK     safe=9 mines=[] file_candidates=49
+PROOF   (5, 1) is safe: Safe(5, 1) by R2[Visited(4, 1), NoTremor(4, 1)]
+ACTION  MOVE N  (go to (5, 1): no tremor at visited neighbour(s) [(4, 1)])
+--- step 4 ---
+PERCEPT pos=(5, 1) tremor=True signal=NONE has_file=False left=96
+TELL    Mine(5, 1) false (alive here); Tremor(5, 1): OR Mine in [(6, 1), (4, 1), (5, 2)]; NONE(5, 1) -> File(3, 1) false; NONE(5, 1) -> File(4, 1) false; NONE(5, 1) -> File(4, 2) false; NONE(5, 1) -> File(5, 1) false ...
+ASK     safe=9 mines=[] file_candidates=46
+PROOF   (4, 1) is safe: Safe(4, 1) by R1[Visited(4, 1)]
+ACTION  MOVE S  (go to (4, 2): no tremor at visited neighbour(s) [(4, 1)])
+--- step 5 ---
+PERCEPT pos=(4, 1) tremor=False signal=NONE has_file=False left=95
+TELL    Mine(4, 1) false (alive here); NoTremor(4, 1) -> Mine(5, 1) false; NoTremor(4, 1) -> Mine(3, 1) false; NoTremor(4, 1) -> Mine(4, 2) false; NONE(4, 1) -> File(2, 1) false; NONE(4, 1) -> File(3, 1) false ...
+ASK     safe=9 mines=[] file_candidates=46
+PROOF   (4, 2) is safe: Safe(4, 2) by R2[Visited(4, 1), NoTremor(4, 1)]
+ACTION  MOVE E  (go to (4, 2): no tremor at visited neighbour(s) [(4, 1)])
+--- step 6 ---
+PERCEPT pos=(4, 2) tremor=True signal=NONE has_file=False left=94
+TELL    Mine(4, 2) false (alive here); Tremor(4, 2): OR Mine in [(5, 2), (3, 2), (4, 3), (4, 1)]; NONE(4, 2) -> File(2, 2) false; NONE(4, 2) -> File(3, 1) false; NONE(4, 2) -> File(3, 2) false; NONE(4, 2) -> File(3, 3) false ...
+ASK     safe=9 mines=[] file_candidates=45
+PROOF   (3, 2) is safe: Safe(3, 2) by R2[Visited(3, 1), NoTremor(3, 1)]
+ACTION  MOVE S  (go to (3, 2): no tremor at visited neighbour(s) [(3, 1)])
+--- step 7 ---
+PERCEPT pos=(3, 2) tremor=False signal=NONE has_file=False left=93
+TELL    Mine(3, 2) false (alive here); NoTremor(3, 2) -> Mine(4, 2) false; NoTremor(3, 2) -> Mine(2, 2) false; NoTremor(3, 2) -> Mine(3, 3) false; NoTremor(3, 2) -> Mine(3, 1) false; NONE(3, 2) -> File(1, 2) false ...
+ASK     safe=10 mines=[] file_candidates=44
+PROOF   (3, 3) is safe: Safe(3, 3) by R2[Visited(3, 2), NoTremor(3, 2)]
+ACTION  MOVE E  (go to (3, 3): no tremor at visited neighbour(s) [(3, 2)])
+--- step 8 ---
+PERCEPT pos=(3, 3) tremor=False signal=NONE has_file=False left=92
+TELL    Mine(3, 3) false (alive here); NoTremor(3, 3) -> Mine(4, 3) false; NoTremor(3, 3) -> Mine(2, 3) false; NoTremor(3, 3) -> Mine(3, 4) false; NoTremor(3, 3) -> Mine(3, 2) false; NONE(3, 3) -> File(1, 3) false ...
+ASK     safe=13 mines=[(5, 2)] file_candidates=42
+PROOF   (4, 3) is safe: Safe(4, 3) by R2[Visited(3, 3), NoTremor(3, 3)]
+ACTION  MOVE N  (go to (4, 3): no tremor at visited neighbour(s) [(3, 3)])
+--- step 9 ---
+PERCEPT pos=(4, 3) tremor=False signal=NONE has_file=False left=91
+TELL    Mine(4, 3) false (alive here); NoTremor(4, 3) -> Mine(5, 3) false; NoTremor(4, 3) -> Mine(3, 3) false; NoTremor(4, 3) -> Mine(4, 4) false; NoTremor(4, 3) -> Mine(4, 2) false; NONE(4, 3) -> File(2, 3) false ...
+ASK     safe=15 mines=[(5, 2)] file_candidates=39
+PROOF   (5, 3) is safe: Safe(5, 3) by R2[Visited(4, 3), NoTremor(4, 3)]
+ACTION  MOVE N  (go to (5, 3): no tremor at visited neighbour(s) [(4, 3)])
+--- step 10 ---
+PERCEPT pos=(5, 3) tremor=True signal=NONE has_file=False left=90
+TELL    Mine(5, 3) false (alive here); Tremor(5, 3): OR Mine in [(6, 3), (4, 3), (5, 4), (5, 2)]; NONE(5, 3) -> File(3, 3) false; NONE(5, 3) -> File(4, 2) false; NONE(5, 3) -> File(4, 3) false; NONE(5, 3) -> File(4, 4) false ...
+ASK     safe=15 mines=[(5, 2)] file_candidates=36
+PROOF   (4, 3) is safe: Safe(4, 3) by R1[Visited(4, 3)]
+ACTION  MOVE S  (go to (4, 4): no tremor at visited neighbour(s) [(4, 3)])
+--- step 11 ---
+PERCEPT pos=(4, 3) tremor=False signal=NONE has_file=False left=89
+TELL    Mine(4, 3) false (alive here); NoTremor(4, 3) -> Mine(5, 3) false; NoTremor(4, 3) -> Mine(3, 3) false; NoTremor(4, 3) -> Mine(4, 4) false; NoTremor(4, 3) -> Mine(4, 2) false; NONE(4, 3) -> File(2, 3) false ...
+ASK     safe=15 mines=[(5, 2)] file_candidates=36
+PROOF   (4, 4) is safe: Safe(4, 4) by R2[Visited(4, 3), NoTremor(4, 3)]
+ACTION  MOVE E  (go to (4, 4): no tremor at visited neighbour(s) [(4, 3)])
+--- step 12 ---
+PERCEPT pos=(4, 4) tremor=False signal=NONE has_file=False left=88
+TELL    Mine(4, 4) false (alive here); NoTremor(4, 4) -> Mine(5, 4) false; NoTremor(4, 4) -> Mine(3, 4) false; NoTremor(4, 4) -> Mine(4, 5) false; NoTremor(4, 4) -> Mine(4, 3) false; NONE(4, 4) -> File(2, 4) false ...
+ASK     safe=17 mines=[(5, 2)] file_candidates=35
+PROOF   (5, 4) is safe: Safe(5, 4) by R2[Visited(4, 4), NoTremor(4, 4)]
+ACTION  MOVE N  (go to (5, 4): no tremor at visited neighbour(s) [(4, 4)])
+--- step 13 ---
+PERCEPT pos=(5, 4) tremor=False signal=NONE has_file=False left=87
+TELL    Mine(5, 4) false (alive here); NoTremor(5, 4) -> Mine(6, 4) false; NoTremor(5, 4) -> Mine(4, 4) false; NoTremor(5, 4) -> Mine(5, 5) false; NoTremor(5, 4) -> Mine(5, 3) false; NONE(5, 4) -> File(3, 4) false ...
+ASK     safe=19 mines=[(5, 2)] file_candidates=32
+PROOF   (6, 4) is safe: Safe(6, 4) by R2[Visited(5, 4), NoTremor(5, 4)]
+ACTION  MOVE N  (go to (6, 4): no tremor at visited neighbour(s) [(5, 4)])
+--- step 14 ---
+PERCEPT pos=(6, 4) tremor=False signal=NONE has_file=False left=86
+TELL    Mine(6, 4) false (alive here); NoTremor(6, 4) -> Mine(7, 4) false; NoTremor(6, 4) -> Mine(5, 4) false; NoTremor(6, 4) -> Mine(6, 5) false; NoTremor(6, 4) -> Mine(6, 3) false; NONE(6, 4) -> File(4, 4) false ...
+ASK     safe=22 mines=[(5, 2)] file_candidates=29
+PROOF   (7, 4) is safe: Safe(7, 4) by R2[Visited(6, 4), NoTremor(6, 4)]
+ACTION  MOVE N  (go to (7, 4): no tremor at visited neighbour(s) [(6, 4)])
+--- step 15 ---
+PERCEPT pos=(7, 4) tremor=True signal=NONE has_file=False left=85
+TELL    Mine(7, 4) false (alive here); Tremor(7, 4): OR Mine in [(8, 4), (6, 4), (7, 5), (7, 3)]; NONE(7, 4) -> File(5, 4) false; NONE(7, 4) -> File(6, 3) false; NONE(7, 4) -> File(6, 4) false; NONE(7, 4) -> File(6, 5) false ...
+ASK     safe=22 mines=[(5, 2)] file_candidates=25
+PROOF   (6, 4) is safe: Safe(6, 4) by R1[Visited(6, 4)]
+ACTION  MOVE S  (go to (6, 5): no tremor at visited neighbour(s) [(6, 4)])
+--- step 16 ---
+PERCEPT pos=(6, 4) tremor=False signal=NONE has_file=False left=84
+TELL    Mine(6, 4) false (alive here); NoTremor(6, 4) -> Mine(7, 4) false; NoTremor(6, 4) -> Mine(5, 4) false; NoTremor(6, 4) -> Mine(6, 5) false; NoTremor(6, 4) -> Mine(6, 3) false; NONE(6, 4) -> File(4, 4) false ...
+ASK     safe=22 mines=[(5, 2)] file_candidates=25
+PROOF   (6, 5) is safe: Safe(6, 5) by R2[Visited(6, 4), NoTremor(6, 4)]
+ACTION  MOVE E  (go to (6, 5): no tremor at visited neighbour(s) [(6, 4)])
+--- step 17 ---
+PERCEPT pos=(6, 5) tremor=False signal=NONE has_file=False left=83
+TELL    Mine(6, 5) false (alive here); NoTremor(6, 5) -> Mine(7, 5) false; NoTremor(6, 5) -> Mine(5, 5) false; NoTremor(6, 5) -> Mine(6, 6) false; NoTremor(6, 5) -> Mine(6, 4) false; NONE(6, 5) -> File(4, 5) false ...
+ASK     safe=24 mines=[(5, 2)] file_candidates=24
+PROOF   (6, 6) is safe: Safe(6, 6) by R2[Visited(6, 5), NoTremor(6, 5)]
+ACTION  MOVE E  (go to (6, 6): no tremor at visited neighbour(s) [(6, 5)])
+--- step 18 ---
+PERCEPT pos=(6, 6) tremor=True signal=NONE has_file=False left=82
+TELL    Mine(6, 6) false (alive here); Tremor(6, 6): OR Mine in [(7, 6), (5, 6), (6, 7), (6, 5)]; NONE(6, 6) -> File(4, 6) false; NONE(6, 6) -> File(5, 5) false; NONE(6, 6) -> File(5, 6) false; NONE(6, 6) -> File(5, 7) false ...
+ASK     safe=24 mines=[(5, 2)] file_candidates=20
+PROOF   (6, 5) is safe: Safe(6, 5) by R1[Visited(6, 5)]
+ACTION  MOVE W  (go to (4, 5): no tremor at visited neighbour(s) [(4, 4)])
+--- step 19 ---
+PERCEPT pos=(6, 5) tremor=False signal=NONE has_file=False left=81
+TELL    Mine(6, 5) false (alive here); NoTremor(6, 5) -> Mine(7, 5) false; NoTremor(6, 5) -> Mine(5, 5) false; NoTremor(6, 5) -> Mine(6, 6) false; NoTremor(6, 5) -> Mine(6, 4) false; NONE(6, 5) -> File(4, 5) false ...
+ASK     safe=24 mines=[(5, 2)] file_candidates=20
+PROOF   (5, 5) is safe: Safe(5, 5) by R2[Visited(6, 5), NoTremor(6, 5)]
+ACTION  MOVE S  (go to (4, 5): no tremor at visited neighbour(s) [(4, 4)])
+--- step 20 ---
+PERCEPT pos=(5, 5) tremor=True signal=NONE has_file=False left=80
+TELL    Mine(5, 5) false (alive here); Tremor(5, 5): OR Mine in [(6, 5), (4, 5), (5, 6), (5, 4)]; NONE(5, 5) -> File(3, 5) false; NONE(5, 5) -> File(4, 4) false; NONE(5, 5) -> File(4, 5) false; NONE(5, 5) -> File(4, 6) false ...
+ASK     safe=24 mines=[(5, 2), (5, 6)] file_candidates=20
+PROOF   (4, 5) is safe: Safe(4, 5) by R2[Visited(4, 4), NoTremor(4, 4)]
+ACTION  MOVE S  (go to (4, 5): no tremor at visited neighbour(s) [(4, 4)])
+--- step 21 ---
+PERCEPT pos=(4, 5) tremor=True signal=NONE has_file=False left=79
+TELL    Mine(4, 5) false (alive here); Tremor(4, 5): OR Mine in [(5, 5), (3, 5), (4, 6), (4, 4)]; NONE(4, 5) -> File(2, 5) false; NONE(4, 5) -> File(3, 4) false; NONE(4, 5) -> File(3, 5) false; NONE(4, 5) -> File(3, 6) false ...
+ASK     safe=24 mines=[(5, 2), (5, 6)] file_candidates=17
+PROOF   (4, 4) is safe: Safe(4, 4) by R1[Visited(4, 4)]
+ACTION  MOVE W  (go to (3, 4): no tremor at visited neighbour(s) [(4, 4), (3, 3)])
+--- step 22 ---
+PERCEPT pos=(4, 4) tremor=False signal=NONE has_file=False left=78
+TELL    Mine(4, 4) false (alive here); NoTremor(4, 4) -> Mine(5, 4) false; NoTremor(4, 4) -> Mine(3, 4) false; NoTremor(4, 4) -> Mine(4, 5) false; NoTremor(4, 4) -> Mine(4, 3) false; NONE(4, 4) -> File(2, 4) false ...
+ASK     safe=24 mines=[(5, 2), (5, 6)] file_candidates=17
+PROOF   (3, 4) is safe: Safe(3, 4) by R2[Visited(3, 3), NoTremor(3, 3)]
+ACTION  MOVE S  (go to (3, 4): no tremor at visited neighbour(s) [(4, 4), (3, 3)])
+--- step 23 ---
+PERCEPT pos=(3, 4) tremor=False signal=NONE has_file=False left=77
+TELL    Mine(3, 4) false (alive here); NoTremor(3, 4) -> Mine(4, 4) false; NoTremor(3, 4) -> Mine(2, 4) false; NoTremor(3, 4) -> Mine(3, 5) false; NoTremor(3, 4) -> Mine(3, 3) false; NONE(3, 4) -> File(1, 4) false ...
+ASK     safe=26 mines=[(4, 6), (5, 2), (5, 6)] file_candidates=16
+PROOF   (3, 5) is safe: Safe(3, 5) by R2[Visited(3, 4), NoTremor(3, 4)]
+ACTION  MOVE E  (go to (3, 5): no tremor at visited neighbour(s) [(3, 4)])
+--- step 24 ---
+PERCEPT pos=(3, 5) tremor=False signal=NONE has_file=False left=76
+TELL    Mine(3, 5) false (alive here); NoTremor(3, 5) -> Mine(4, 5) false; NoTremor(3, 5) -> Mine(2, 5) false; NoTremor(3, 5) -> Mine(3, 6) false; NoTremor(3, 5) -> Mine(3, 4) false; NONE(3, 5) -> File(1, 5) false ...
+ASK     safe=28 mines=[(4, 6), (5, 2), (5, 6)] file_candidates=13
+PROOF   (3, 6) is safe: Safe(3, 6) by R2[Visited(3, 5), NoTremor(3, 5)]
+ACTION  MOVE E  (go to (3, 6): no tremor at visited neighbour(s) [(3, 5)])
+--- step 25 ---
+PERCEPT pos=(3, 6) tremor=True signal=NONE has_file=False left=75
+TELL    Mine(3, 6) false (alive here); Tremor(3, 6): OR Mine in [(4, 6), (2, 6), (3, 7), (3, 5)]; NONE(3, 6) -> File(1, 6) false; NONE(3, 6) -> File(2, 5) false; NONE(3, 6) -> File(2, 6) false; NONE(3, 6) -> File(2, 7) false ...
+ASK     safe=28 mines=[(4, 6), (5, 2), (5, 6)] file_candidates=10
+PROOF   (3, 5) is safe: Safe(3, 5) by R1[Visited(3, 5)]
+ACTION  MOVE W  (go to (2, 5): no tremor at visited neighbour(s) [(3, 5)])
+--- step 26 ---
+PERCEPT pos=(3, 5) tremor=False signal=NONE has_file=False left=74
+TELL    Mine(3, 5) false (alive here); NoTremor(3, 5) -> Mine(4, 5) false; NoTremor(3, 5) -> Mine(2, 5) false; NoTremor(3, 5) -> Mine(3, 6) false; NoTremor(3, 5) -> Mine(3, 4) false; NONE(3, 5) -> File(1, 5) false ...
+ASK     safe=28 mines=[(4, 6), (5, 2), (5, 6)] file_candidates=10
+PROOF   (2, 5) is safe: Safe(2, 5) by R2[Visited(3, 5), NoTremor(3, 5)]
+ACTION  MOVE S  (go to (2, 5): no tremor at visited neighbour(s) [(3, 5)])
+--- step 27 ---
+PERCEPT pos=(2, 5) tremor=False signal=NONE has_file=False left=73
+TELL    Mine(2, 5) false (alive here); NoTremor(2, 5) -> Mine(3, 5) false; NoTremor(2, 5) -> Mine(1, 5) false; NoTremor(2, 5) -> Mine(2, 6) false; NoTremor(2, 5) -> Mine(2, 4) false; NONE(2, 5) -> File(1, 4) false ...
+ASK     safe=30 mines=[(4, 6), (5, 2), (5, 6)] file_candidates=10
+PROOF   (2, 6) is safe: Safe(2, 6) by R2[Visited(2, 5), NoTremor(2, 5)]
+ACTION  MOVE E  (go to (2, 6): no tremor at visited neighbour(s) [(2, 5)])
+--- step 28 ---
+PERCEPT pos=(2, 6) tremor=False signal=NONE has_file=False left=72
+TELL    Mine(2, 6) false (alive here); NoTremor(2, 6) -> Mine(3, 6) false; NoTremor(2, 6) -> Mine(1, 6) false; NoTremor(2, 6) -> Mine(2, 7) false; NoTremor(2, 6) -> Mine(2, 5) false; NONE(2, 6) -> File(1, 5) false ...
+ASK     safe=32 mines=[(4, 6), (5, 2), (5, 6)] file_candidates=8
+PROOF   (2, 7) is safe: Safe(2, 7) by R2[Visited(2, 6), NoTremor(2, 6)]
+ACTION  MOVE E  (go to (2, 7): no tremor at visited neighbour(s) [(2, 6)])
+--- step 29 ---
+PERCEPT pos=(2, 7) tremor=False signal=NONE has_file=False left=71
+TELL    Mine(2, 7) false (alive here); NoTremor(2, 7) -> Mine(3, 7) false; NoTremor(2, 7) -> Mine(1, 7) false; NoTremor(2, 7) -> Mine(2, 8) false; NoTremor(2, 7) -> Mine(2, 6) false; NONE(2, 7) -> File(1, 6) false ...
+ASK     safe=35 mines=[(4, 6), (5, 2), (5, 6)] file_candidates=7
+PROOF   (3, 7) is safe: Safe(3, 7) by R2[Visited(2, 7), NoTremor(2, 7)]
+ACTION  MOVE N  (go to (3, 7): no tremor at visited neighbour(s) [(2, 7)])
+--- step 30 ---
+PERCEPT pos=(3, 7) tremor=False signal=NONE has_file=False left=70
+TELL    Mine(3, 7) false (alive here); NoTremor(3, 7) -> Mine(4, 7) false; NoTremor(3, 7) -> Mine(2, 7) false; NoTremor(3, 7) -> Mine(3, 8) false; NoTremor(3, 7) -> Mine(3, 6) false; NONE(3, 7) -> File(1, 7) false ...
+ASK     safe=37 mines=[(4, 6), (5, 2), (5, 6)] file_candidates=6[(5, 8), (7, 8), (8, 1), (8, 2), (8, 7), (8, 8)]
+PROOF   (3, 8) is safe: Safe(3, 8) by R2[Visited(3, 7), NoTremor(3, 7)]
+ACTION  MOVE E  (go to (3, 8): no tremor at visited neighbour(s) [(3, 7)])
+--- step 31 ---
+PERCEPT pos=(3, 8) tremor=False signal=NONE has_file=False left=69
+TELL    Mine(3, 8) false (alive here); NoTremor(3, 8) -> Mine(4, 8) false; NoTremor(3, 8) -> Mine(2, 8) false; NoTremor(3, 8) -> Mine(3, 7) false; NONE(3, 8) -> File(1, 8) false; NONE(3, 8) -> File(2, 7) false ...
+ASK     safe=38 mines=[(4, 6), (5, 2), (5, 6)] file_candidates=5[(7, 8), (8, 1), (8, 2), (8, 7), (8, 8)]
+PROOF   (4, 8) is safe: Safe(4, 8) by R2[Visited(3, 8), NoTremor(3, 8)]
+ACTION  MOVE N  (go to (4, 8): no tremor at visited neighbour(s) [(3, 8)])
+--- step 32 ---
+PERCEPT pos=(4, 8) tremor=False signal=NONE has_file=False left=68
+TELL    Mine(4, 8) false (alive here); NoTremor(4, 8) -> Mine(5, 8) false; NoTremor(4, 8) -> Mine(3, 8) false; NoTremor(4, 8) -> Mine(4, 7) false; NONE(4, 8) -> File(2, 8) false; NONE(4, 8) -> File(3, 7) false ...
+ASK     safe=39 mines=[(4, 6), (5, 2), (5, 6)] file_candidates=5[(7, 8), (8, 1), (8, 2), (8, 7), (8, 8)]
+PROOF   (5, 8) is safe: Safe(5, 8) by R2[Visited(4, 8), NoTremor(4, 8)]
+ACTION  MOVE N  (go to (5, 8): no tremor at visited neighbour(s) [(4, 8)])
+--- step 33 ---
+PERCEPT pos=(5, 8) tremor=True signal=NONE has_file=False left=67
+TELL    Mine(5, 8) false (alive here); Tremor(5, 8): OR Mine in [(6, 8), (4, 8), (5, 7)]; NONE(5, 8) -> File(3, 8) false; NONE(5, 8) -> File(4, 7) false; NONE(5, 8) -> File(4, 8) false; NONE(5, 8) -> File(5, 6) false ...
+ASK     safe=39 mines=[(4, 6), (5, 2), (5, 6)] file_candidates=4[(8, 1), (8, 2), (8, 7), (8, 8)]
+PROOF   (4, 8) is safe: Safe(4, 8) by R1[Visited(4, 8)]
+ACTION  MOVE S  (go to (4, 7): no tremor at visited neighbour(s) [(3, 7), (4, 8)])
+--- step 34 ---
+PERCEPT pos=(4, 8) tremor=False signal=NONE has_file=False left=66
+TELL    Mine(4, 8) false (alive here); NoTremor(4, 8) -> Mine(5, 8) false; NoTremor(4, 8) -> Mine(3, 8) false; NoTremor(4, 8) -> Mine(4, 7) false; NONE(4, 8) -> File(2, 8) false; NONE(4, 8) -> File(3, 7) false ...
+ASK     safe=39 mines=[(4, 6), (5, 2), (5, 6)] file_candidates=4[(8, 1), (8, 2), (8, 7), (8, 8)]
+PROOF   (4, 7) is safe: Safe(4, 7) by R2[Visited(4, 8), NoTremor(4, 8)]
+ACTION  MOVE W  (go to (4, 7): no tremor at visited neighbour(s) [(3, 7), (4, 8)])
+--- step 35 ---
+PERCEPT pos=(4, 7) tremor=True signal=NONE has_file=False left=65
+TELL    Mine(4, 7) false (alive here); Tremor(4, 7): OR Mine in [(5, 7), (3, 7), (4, 8), (4, 6)]; NONE(4, 7) -> File(2, 7) false; NONE(4, 7) -> File(3, 6) false; NONE(4, 7) -> File(3, 7) false; NONE(4, 7) -> File(3, 8) false ...
+ASK     safe=39 mines=[(4, 6), (5, 2), (5, 6)] file_candidates=4[(8, 1), (8, 2), (8, 7), (8, 8)]
+PROOF   (3, 7) is safe: Safe(3, 7) by R1[Visited(3, 7)]
+ACTION  MOVE S  (go to (1, 7): no tremor at visited neighbour(s) [(2, 7)])
+--- step 36 ---
+PERCEPT pos=(3, 7) tremor=False signal=NONE has_file=False left=64
+TELL    Mine(3, 7) false (alive here); NoTremor(3, 7) -> Mine(4, 7) false; NoTremor(3, 7) -> Mine(2, 7) false; NoTremor(3, 7) -> Mine(3, 8) false; NoTremor(3, 7) -> Mine(3, 6) false; NONE(3, 7) -> File(1, 7) false ...
+ASK     safe=39 mines=[(4, 6), (5, 2), (5, 6)] file_candidates=4[(8, 1), (8, 2), (8, 7), (8, 8)]
+PROOF   (2, 7) is safe: Safe(2, 7) by R1[Visited(2, 7)]
+ACTION  MOVE S  (go to (1, 7): no tremor at visited neighbour(s) [(2, 7)])
+--- step 37 ---
+PERCEPT pos=(2, 7) tremor=False signal=NONE has_file=False left=63
+TELL    Mine(2, 7) false (alive here); NoTremor(2, 7) -> Mine(3, 7) false; NoTremor(2, 7) -> Mine(1, 7) false; NoTremor(2, 7) -> Mine(2, 8) false; NoTremor(2, 7) -> Mine(2, 6) false; NONE(2, 7) -> File(1, 6) false ...
+ASK     safe=39 mines=[(4, 6), (5, 2), (5, 6)] file_candidates=4[(8, 1), (8, 2), (8, 7), (8, 8)]
+PROOF   (1, 7) is safe: Safe(1, 7) by R2[Visited(2, 7), NoTremor(2, 7)]
+ACTION  MOVE S  (go to (1, 7): no tremor at visited neighbour(s) [(2, 7)])
+--- step 38 ---
+PERCEPT pos=(1, 7) tremor=False signal=NONE has_file=False left=62
+TELL    Mine(1, 7) false (alive here); NoTremor(1, 7) -> Mine(2, 7) false; NoTremor(1, 7) -> Mine(1, 8) false; NoTremor(1, 7) -> Mine(1, 6) false; NONE(1, 7) -> File(1, 5) false; NONE(1, 7) -> File(1, 6) false ...
+ASK     safe=40 mines=[(4, 6), (5, 2), (5, 6)] file_candidates=4[(8, 1), (8, 2), (8, 7), (8, 8)]
+PROOF   (1, 8) is safe: Safe(1, 8) by R2[Visited(1, 7), NoTremor(1, 7)]
+ACTION  MOVE E  (go to (1, 8): no tremor at visited neighbour(s) [(1, 7)])
+--- step 39 ---
+PERCEPT pos=(1, 8) tremor=False signal=NONE has_file=False left=61
+TELL    Mine(1, 8) false (alive here); NoTremor(1, 8) -> Mine(2, 8) false; NoTremor(1, 8) -> Mine(1, 7) false; NONE(1, 8) -> File(1, 6) false; NONE(1, 8) -> File(1, 7) false; NONE(1, 8) -> File(1, 8) false ...
+ASK     safe=40 mines=[(4, 6), (5, 2), (5, 6)] file_candidates=4[(8, 1), (8, 2), (8, 7), (8, 8)]
+PROOF   (2, 8) is safe: Safe(2, 8) by R2[Visited(3, 8), NoTremor(3, 8)]
+ACTION  MOVE N  (go to (2, 8): no tremor at visited neighbour(s) [(3, 8), (1, 8), (2, 7)])
+--- step 40 ---
+PERCEPT pos=(2, 8) tremor=False signal=NONE has_file=False left=60
+TELL    Mine(2, 8) false (alive here); NoTremor(2, 8) -> Mine(3, 8) false; NoTremor(2, 8) -> Mine(1, 8) false; NoTremor(2, 8) -> Mine(2, 7) false; NONE(2, 8) -> File(1, 7) false; NONE(2, 8) -> File(1, 8) false ...
+ASK     safe=40 mines=[(4, 6), (5, 2), (5, 6)] file_candidates=4[(8, 1), (8, 2), (8, 7), (8, 8)]
+PROOF   (1, 8) is safe: Safe(1, 8) by R1[Visited(1, 8)]
+ACTION  MOVE S  (go to (1, 6): no tremor at visited neighbour(s) [(2, 6), (1, 7)])
+--- step 41 ---
+PERCEPT pos=(1, 8) tremor=False signal=NONE has_file=False left=59
+TELL    Mine(1, 8) false (alive here); NoTremor(1, 8) -> Mine(2, 8) false; NoTremor(1, 8) -> Mine(1, 7) false; NONE(1, 8) -> File(1, 6) false; NONE(1, 8) -> File(1, 7) false; NONE(1, 8) -> File(1, 8) false ...
+ASK     safe=40 mines=[(4, 6), (5, 2), (5, 6)] file_candidates=4[(8, 1), (8, 2), (8, 7), (8, 8)]
+PROOF   (1, 7) is safe: Safe(1, 7) by R1[Visited(1, 7)]
+ACTION  MOVE W  (go to (1, 6): no tremor at visited neighbour(s) [(2, 6), (1, 7)])
+--- step 42 ---
+PERCEPT pos=(1, 7) tremor=False signal=NONE has_file=False left=58
+TELL    Mine(1, 7) false (alive here); NoTremor(1, 7) -> Mine(2, 7) false; NoTremor(1, 7) -> Mine(1, 8) false; NoTremor(1, 7) -> Mine(1, 6) false; NONE(1, 7) -> File(1, 5) false; NONE(1, 7) -> File(1, 6) false ...
+ASK     safe=40 mines=[(4, 6), (5, 2), (5, 6)] file_candidates=4[(8, 1), (8, 2), (8, 7), (8, 8)]
+PROOF   (1, 6) is safe: Safe(1, 6) by R2[Visited(1, 7), NoTremor(1, 7)]
+ACTION  MOVE W  (go to (1, 6): no tremor at visited neighbour(s) [(2, 6), (1, 7)])
+--- step 43 ---
+PERCEPT pos=(1, 6) tremor=False signal=NONE has_file=False left=57
+TELL    Mine(1, 6) false (alive here); NoTremor(1, 6) -> Mine(2, 6) false; NoTremor(1, 6) -> Mine(1, 7) false; NoTremor(1, 6) -> Mine(1, 5) false; NONE(1, 6) -> File(1, 4) false; NONE(1, 6) -> File(1, 5) false ...
+ASK     safe=40 mines=[(4, 6), (5, 2), (5, 6)] file_candidates=4[(8, 1), (8, 2), (8, 7), (8, 8)]
+PROOF   (1, 5) is safe: Safe(1, 5) by R2[Visited(1, 6), NoTremor(1, 6)]
+ACTION  MOVE W  (go to (1, 5): no tremor at visited neighbour(s) [(2, 5), (1, 6)])
+--- step 44 ---
+PERCEPT pos=(1, 5) tremor=False signal=NONE has_file=False left=56
+TELL    Mine(1, 5) false (alive here); NoTremor(1, 5) -> Mine(2, 5) false; NoTremor(1, 5) -> Mine(1, 6) false; NoTremor(1, 5) -> Mine(1, 4) false; NONE(1, 5) -> File(1, 3) false; NONE(1, 5) -> File(1, 4) false ...
+ASK     safe=41 mines=[(4, 6), (5, 2), (5, 6)] file_candidates=4[(8, 1), (8, 2), (8, 7), (8, 8)]
+PROOF   (1, 4) is safe: Safe(1, 4) by R2[Visited(1, 5), NoTremor(1, 5)]
+ACTION  MOVE W  (go to (1, 4): no tremor at visited neighbour(s) [(1, 5)])
+--- step 45 ---
+PERCEPT pos=(1, 4) tremor=False signal=NONE has_file=False left=55
+TELL    Mine(1, 4) false (alive here); NoTremor(1, 4) -> Mine(2, 4) false; NoTremor(1, 4) -> Mine(1, 5) false; NoTremor(1, 4) -> Mine(1, 3) false; NONE(1, 4) -> File(1, 2) false; NONE(1, 4) -> File(1, 3) false ...
+ASK     safe=42 mines=[(4, 6), (5, 2), (5, 6)] file_candidates=4[(8, 1), (8, 2), (8, 7), (8, 8)]
+PROOF   (2, 4) is safe: Safe(2, 4) by R2[Visited(2, 5), NoTremor(2, 5)]
+ACTION  MOVE N  (go to (2, 4): no tremor at visited neighbour(s) [(3, 4), (1, 4), (2, 5)])
+--- step 46 ---
+PERCEPT pos=(2, 4) tremor=False signal=NONE has_file=False left=54
+TELL    Mine(2, 4) false (alive here); NoTremor(2, 4) -> Mine(3, 4) false; NoTremor(2, 4) -> Mine(1, 4) false; NoTremor(2, 4) -> Mine(2, 5) false; NoTremor(2, 4) -> Mine(2, 3) false; NONE(2, 4) -> File(1, 3) false ...
+ASK     safe=42 mines=[(4, 6), (5, 2), (5, 6)] file_candidates=4[(8, 1), (8, 2), (8, 7), (8, 8)]
+PROOF   (2, 3) is safe: Safe(2, 3) by R2[Visited(3, 3), NoTremor(3, 3)]
+ACTION  MOVE W  (go to (2, 3): no tremor at visited neighbour(s) [(3, 3), (2, 4)])
+--- step 47 ---
+PERCEPT pos=(2, 3) tremor=False signal=NONE has_file=False left=53
+TELL    Mine(2, 3) false (alive here); NoTremor(2, 3) -> Mine(3, 3) false; NoTremor(2, 3) -> Mine(1, 3) false; NoTremor(2, 3) -> Mine(2, 4) false; NoTremor(2, 3) -> Mine(2, 2) false; NONE(2, 3) -> File(1, 2) false ...
+ASK     safe=42 mines=[(4, 6), (5, 2), (5, 6)] file_candidates=4[(8, 1), (8, 2), (8, 7), (8, 8)]
+PROOF   (2, 2) is safe: Safe(2, 2) by R2[Visited(3, 2), NoTremor(3, 2)]
+ACTION  MOVE W  (go to (2, 2): no tremor at visited neighbour(s) [(3, 2), (2, 3), (2, 1)])
+--- step 48 ---
+PERCEPT pos=(2, 2) tremor=False signal=NONE has_file=False left=52
+TELL    Mine(2, 2) false (alive here); NoTremor(2, 2) -> Mine(3, 2) false; NoTremor(2, 2) -> Mine(1, 2) false; NoTremor(2, 2) -> Mine(2, 3) false; NoTremor(2, 2) -> Mine(2, 1) false; NONE(2, 2) -> File(1, 1) false ...
+ASK     safe=42 mines=[(4, 6), (5, 2), (5, 6)] file_candidates=4[(8, 1), (8, 2), (8, 7), (8, 8)]
+PROOF   (1, 2) is safe: Safe(1, 2) by R2[Visited(1, 1), NoTremor(1, 1)]
+ACTION  MOVE S  (go to (1, 2): rule: MP and its neighbours are always clear)
+--- step 49 ---
+PERCEPT pos=(1, 2) tremor=False signal=NONE has_file=False left=51
+TELL    Mine(1, 2) false (alive here); NoTremor(1, 2) -> Mine(2, 2) false; NoTremor(1, 2) -> Mine(1, 3) false; NoTremor(1, 2) -> Mine(1, 1) false; NONE(1, 2) -> File(1, 1) false; NONE(1, 2) -> File(1, 2) false ...
+ASK     safe=42 mines=[(4, 6), (5, 2), (5, 6)] file_candidates=4[(8, 1), (8, 2), (8, 7), (8, 8)]
+PROOF   (1, 3) is safe: Safe(1, 3) by R2[Visited(1, 2), NoTremor(1, 2)]
+ACTION  MOVE E  (go to (1, 3): no tremor at visited neighbour(s) [(2, 3), (1, 4), (1, 2)])
+--- step 50 ---
+PERCEPT pos=(1, 3) tremor=False signal=NONE has_file=False left=50
+TELL    Mine(1, 3) false (alive here); NoTremor(1, 3) -> Mine(2, 3) false; NoTremor(1, 3) -> Mine(1, 4) false; NoTremor(1, 3) -> Mine(1, 2) false; NONE(1, 3) -> File(1, 1) false; NONE(1, 3) -> File(1, 2) false ...
+ASK     safe=42 mines=[(4, 6), (5, 2), (5, 6)] file_candidates=4[(8, 1), (8, 2), (8, 7), (8, 8)]
+PROOF   (2, 3) is safe: Safe(2, 3) by R1[Visited(2, 3)]
+ACTION  MOVE N  (go to (6, 3): no tremor at visited neighbour(s) [(6, 4)])
+--- step 51 ---
+PERCEPT pos=(2, 3) tremor=False signal=NONE has_file=False left=49
+TELL    Mine(2, 3) false (alive here); NoTremor(2, 3) -> Mine(3, 3) false; NoTremor(2, 3) -> Mine(1, 3) false; NoTremor(2, 3) -> Mine(2, 4) false; NoTremor(2, 3) -> Mine(2, 2) false; NONE(2, 3) -> File(1, 2) false ...
+ASK     safe=42 mines=[(4, 6), (5, 2), (5, 6)] file_candidates=4[(8, 1), (8, 2), (8, 7), (8, 8)]
+PROOF   (3, 3) is safe: Safe(3, 3) by R1[Visited(3, 3)]
+ACTION  MOVE N  (go to (6, 3): no tremor at visited neighbour(s) [(6, 4)])
+--- step 52 ---
+PERCEPT pos=(3, 3) tremor=False signal=NONE has_file=False left=48
+TELL    Mine(3, 3) false (alive here); NoTremor(3, 3) -> Mine(4, 3) false; NoTremor(3, 3) -> Mine(2, 3) false; NoTremor(3, 3) -> Mine(3, 4) false; NoTremor(3, 3) -> Mine(3, 2) false; NONE(3, 3) -> File(1, 3) false ...
+ASK     safe=42 mines=[(4, 6), (5, 2), (5, 6)] file_candidates=4[(8, 1), (8, 2), (8, 7), (8, 8)]
+PROOF   (4, 3) is safe: Safe(4, 3) by R1[Visited(4, 3)]
+ACTION  MOVE N  (go to (6, 3): no tremor at visited neighbour(s) [(6, 4)])
+--- step 53 ---
+PERCEPT pos=(4, 3) tremor=False signal=NONE has_file=False left=47
+TELL    Mine(4, 3) false (alive here); NoTremor(4, 3) -> Mine(5, 3) false; NoTremor(4, 3) -> Mine(3, 3) false; NoTremor(4, 3) -> Mine(4, 4) false; NoTremor(4, 3) -> Mine(4, 2) false; NONE(4, 3) -> File(2, 3) false ...
+ASK     safe=42 mines=[(4, 6), (5, 2), (5, 6)] file_candidates=4[(8, 1), (8, 2), (8, 7), (8, 8)]
+PROOF   (5, 3) is safe: Safe(5, 3) by R1[Visited(5, 3)]
+ACTION  MOVE N  (go to (6, 3): no tremor at visited neighbour(s) [(6, 4)])
+--- step 54 ---
+PERCEPT pos=(5, 3) tremor=True signal=NONE has_file=False left=46
+TELL    Mine(5, 3) false (alive here); Tremor(5, 3): OR Mine in [(6, 3), (4, 3), (5, 4), (5, 2)]; NONE(5, 3) -> File(3, 3) false; NONE(5, 3) -> File(4, 2) false; NONE(5, 3) -> File(4, 3) false; NONE(5, 3) -> File(4, 4) false ...
+ASK     safe=42 mines=[(4, 6), (5, 2), (5, 6)] file_candidates=4[(8, 1), (8, 2), (8, 7), (8, 8)]
+PROOF   (6, 3) is safe: Safe(6, 3) by R2[Visited(6, 4), NoTremor(6, 4)]
+ACTION  MOVE N  (go to (6, 3): no tremor at visited neighbour(s) [(6, 4)])
+--- step 55 ---
+PERCEPT pos=(6, 3) tremor=False signal=NONE has_file=False left=45
+TELL    Mine(6, 3) false (alive here); NoTremor(6, 3) -> Mine(7, 3) false; NoTremor(6, 3) -> Mine(5, 3) false; NoTremor(6, 3) -> Mine(6, 4) false; NoTremor(6, 3) -> Mine(6, 2) false; NONE(6, 3) -> File(4, 3) false ...
+ASK     safe=44 mines=[(4, 6), (5, 2), (5, 6), (8, 4)] file_candidates=4[(8, 1), (8, 2), (8, 7), (8, 8)]
+PROOF   (6, 2) is safe: Safe(6, 2) by R2[Visited(6, 3), NoTremor(6, 3)]
+ACTION  MOVE W  (go to (6, 2): no tremor at visited neighbour(s) [(6, 3)])
+--- step 56 ---
+PERCEPT pos=(6, 2) tremor=True signal=NONE has_file=False left=44
+TELL    Mine(6, 2) false (alive here); Tremor(6, 2): OR Mine in [(7, 2), (5, 2), (6, 3), (6, 1)]; NONE(6, 2) -> File(4, 2) false; NONE(6, 2) -> File(5, 1) false; NONE(6, 2) -> File(5, 2) false; NONE(6, 2) -> File(5, 3) false ...
+ASK     safe=44 mines=[(4, 6), (5, 2), (5, 6), (8, 4)] file_candidates=3[(8, 1), (8, 7), (8, 8)]
+PROOF   (6, 3) is safe: Safe(6, 3) by R1[Visited(6, 3)]
+ACTION  MOVE E  (go to (7, 3): no tremor at visited neighbour(s) [(6, 3)])
+--- step 57 ---
+PERCEPT pos=(6, 3) tremor=False signal=NONE has_file=False left=43
+TELL    Mine(6, 3) false (alive here); NoTremor(6, 3) -> Mine(7, 3) false; NoTremor(6, 3) -> Mine(5, 3) false; NoTremor(6, 3) -> Mine(6, 4) false; NoTremor(6, 3) -> Mine(6, 2) false; NONE(6, 3) -> File(4, 3) false ...
+ASK     safe=44 mines=[(4, 6), (5, 2), (5, 6), (8, 4)] file_candidates=3[(8, 1), (8, 7), (8, 8)]
+PROOF   (7, 3) is safe: Safe(7, 3) by R2[Visited(6, 3), NoTremor(6, 3)]
+ACTION  MOVE N  (go to (7, 3): no tremor at visited neighbour(s) [(6, 3)])
+--- step 58 ---
+PERCEPT pos=(7, 3) tremor=False signal=NONE has_file=False left=42
+TELL    Mine(7, 3) false (alive here); NoTremor(7, 3) -> Mine(8, 3) false; NoTremor(7, 3) -> Mine(6, 3) false; NoTremor(7, 3) -> Mine(7, 4) false; NoTremor(7, 3) -> Mine(7, 2) false; NONE(7, 3) -> File(5, 3) false ...
+ASK     safe=46 mines=[(4, 6), (5, 2), (5, 6), (8, 4)] file_candidates=3[(8, 1), (8, 7), (8, 8)]
+PROOF   (8, 3) is safe: Safe(8, 3) by R2[Visited(7, 3), NoTremor(7, 3)]
+ACTION  MOVE N  (go to (8, 3): no tremor at visited neighbour(s) [(7, 3)])
+--- step 59 ---
+PERCEPT pos=(8, 3) tremor=True signal=WEAK has_file=False left=41
+TELL    Mine(8, 3) false (alive here); Tremor(8, 3): OR Mine in [(7, 3), (8, 4), (8, 2)]; WEAK(8, 3): File at dist 2; WEAK(8, 3) -> File(1, 1) false; WEAK(8, 3) -> File(1, 2) false; WEAK(8, 3) -> File(1, 3) false ...
+ASK     safe=47 mines=[(4, 6), (5, 2), (5, 6), (8, 4)] file_candidates=1[(8, 1)]
+RESOLUTION  KB |= File(8, 1)  (refutation of ~File(8, 1)):
+    1. ~File(8, 1)  +  File(6, 3) v File(7, 2) v File(7, 4) v File(8, 1) v File(8, 5)  =>  File(6, 3) v File(7, 2) v File(7, 4) v File(8, 5)
+    2. File(6, 3) v File(7, 2) v File(7, 4) v File(8, 5)  +  ~File(6, 3)  =>  File(7, 2) v File(7, 4) v File(8, 5)
+    3. File(7, 2) v File(7, 4) v File(8, 5)  +  ~File(7, 4)  =>  File(7, 2) v File(8, 5)
+    4. File(7, 2) v File(8, 5)  +  ~File(7, 2)  =>  File(8, 5)
+    5. File(8, 5)  +  ~File(8, 5)  =>  {}
+FOL ASK Retrievable() -> not yet (no proven-safe path)
+PROOF   (7, 3) is safe: Safe(7, 3) by R1[Visited(7, 3)]
+ACTION  MOVE S  (go to (7, 2): no tremor at visited neighbour(s) [(7, 3)])
+--- step 60 ---
+PERCEPT pos=(7, 3) tremor=False signal=NONE has_file=False left=40
+TELL    Mine(7, 3) false (alive here); NoTremor(7, 3) -> Mine(8, 3) false; NoTremor(7, 3) -> Mine(6, 3) false; NoTremor(7, 3) -> Mine(7, 4) false; NoTremor(7, 3) -> Mine(7, 2) false; NONE(7, 3) -> File(5, 3) false ...
+ASK     safe=47 mines=[(4, 6), (5, 2), (5, 6), (8, 4)] file_candidates=1[(8, 1)]
+PROOF   (7, 2) is safe: Safe(7, 2) by R2[Visited(7, 3), NoTremor(7, 3)]
+ACTION  MOVE W  (go to (7, 2): no tremor at visited neighbour(s) [(7, 3)])
+--- step 61 ---
+PERCEPT pos=(7, 2) tremor=False signal=WEAK has_file=False left=39
+TELL    Mine(7, 2) false (alive here); NoTremor(7, 2) -> Mine(8, 2) false; NoTremor(7, 2) -> Mine(6, 2) false; NoTremor(7, 2) -> Mine(7, 3) false; NoTremor(7, 2) -> Mine(7, 1) false; WEAK(7, 2): File at dist 2 ...
+ASK     safe=49 mines=[(4, 6), (5, 2), (5, 6), (8, 4)] file_candidates=1[(8, 1)]
+PROOF   (8, 2) is safe: Safe(8, 2) by R2[Visited(7, 2), NoTremor(7, 2)]
+ACTION  MOVE N  (go to (8, 1): derived by unit propagation)
+--- step 62 ---
+PERCEPT pos=(8, 2) tremor=False signal=STRONG has_file=False left=38
+TELL    Mine(8, 2) false (alive here); NoTremor(8, 2) -> Mine(7, 2) false; NoTremor(8, 2) -> Mine(8, 3) false; NoTremor(8, 2) -> Mine(8, 1) false; STRONG(8, 2): File at dist 1; STRONG(8, 2) -> File(1, 1) false ...
+ASK     safe=49 mines=[(4, 6), (5, 2), (5, 6), (8, 4)] file_candidates=1[(8, 1)]
+PROOF   (8, 1) is safe: Safe(8, 1) by R2[Visited(8, 2), NoTremor(8, 2)]
+ACTION  MOVE W  (go to (8, 1): no tremor at visited neighbour(s) [(8, 2)])
+--- step 63 ---
+PERCEPT pos=(8, 1) tremor=False signal=NONE has_file=True left=37
+TELL    Mine(8, 1) false (alive here); File(8, 1) true (picked up); NoTremor(8, 1) -> Mine(7, 1) false; NoTremor(8, 1) -> Mine(8, 2) false
+ASK     safe=49 mines=[(4, 6), (5, 2), (5, 6), (8, 4)] file_candidates=1[(8, 1)]
+PROOF   (7, 1) is safe: Safe(7, 1) by R2[Visited(7, 2), NoTremor(7, 2)]
+ACTION  MOVE S  (carry file home along proven-safe cells)
+--- step 64 ---
+PERCEPT pos=(7, 1) tremor=False signal=NONE has_file=True left=36
+TELL    Mine(7, 1) false (alive here); NoTremor(7, 1) -> Mine(8, 1) false; NoTremor(7, 1) -> Mine(6, 1) false; NoTremor(7, 1) -> Mine(7, 2) false
+ASK     safe=50 mines=[(4, 6), (5, 2), (5, 6), (8, 4)] file_candidates=1[(8, 1)]
+PROOF   (6, 1) is safe: Safe(6, 1) by R2[Visited(7, 1), NoTremor(7, 1)]
+ACTION  MOVE S  (carry file home along proven-safe cells)
+--- step 65 ---
+PERCEPT pos=(6, 1) tremor=False signal=NONE has_file=True left=35
+TELL    Mine(6, 1) false (alive here); NoTremor(6, 1) -> Mine(7, 1) false; NoTremor(6, 1) -> Mine(5, 1) false; NoTremor(6, 1) -> Mine(6, 2) false
+ASK     safe=50 mines=[(4, 6), (5, 2), (5, 6), (8, 4)] file_candidates=1[(8, 1)]
+PROOF   (5, 1) is safe: Safe(5, 1) by R1[Visited(5, 1)]
+ACTION  MOVE S  (carry file home along proven-safe cells)
+--- step 66 ---
+PERCEPT pos=(5, 1) tremor=True signal=NONE has_file=True left=34
+TELL    Mine(5, 1) false (alive here); Tremor(5, 1): OR Mine in [(6, 1), (4, 1), (5, 2)]
+ASK     safe=50 mines=[(4, 6), (5, 2), (5, 6), (8, 4)] file_candidates=1[(8, 1)]
+PROOF   (4, 1) is safe: Safe(4, 1) by R1[Visited(4, 1)]
+ACTION  MOVE S  (carry file home along proven-safe cells)
+--- step 67 ---
+PERCEPT pos=(4, 1) tremor=False signal=NONE has_file=True left=33
+TELL    Mine(4, 1) false (alive here); NoTremor(4, 1) -> Mine(5, 1) false; NoTremor(4, 1) -> Mine(3, 1) false; NoTremor(4, 1) -> Mine(4, 2) false
+ASK     safe=50 mines=[(4, 6), (5, 2), (5, 6), (8, 4)] file_candidates=1[(8, 1)]
+PROOF   (3, 1) is safe: Safe(3, 1) by R1[Visited(3, 1)]
+ACTION  MOVE S  (carry file home along proven-safe cells)
+--- step 68 ---
+PERCEPT pos=(3, 1) tremor=False signal=NONE has_file=True left=32
+TELL    Mine(3, 1) false (alive here); NoTremor(3, 1) -> Mine(4, 1) false; NoTremor(3, 1) -> Mine(2, 1) false; NoTremor(3, 1) -> Mine(3, 2) false
+ASK     safe=50 mines=[(4, 6), (5, 2), (5, 6), (8, 4)] file_candidates=1[(8, 1)]
+PROOF   (2, 1) is safe: Safe(2, 1) by R1[Visited(2, 1)]
+ACTION  MOVE S  (carry file home along proven-safe cells)
+--- step 69 ---
+PERCEPT pos=(2, 1) tremor=False signal=NONE has_file=True left=31
+TELL    Mine(2, 1) false (alive here); NoTremor(2, 1) -> Mine(3, 1) false; NoTremor(2, 1) -> Mine(1, 1) false; NoTremor(2, 1) -> Mine(2, 2) false
+ASK     safe=50 mines=[(4, 6), (5, 2), (5, 6), (8, 4)] file_candidates=1[(8, 1)]
+PROOF   (1, 1) is safe: Safe(1, 1) by R1[Visited(1, 1)]
+ACTION  MOVE S  (carry file home along proven-safe cells)
+--- step 70 ---
+PERCEPT pos=(1, 1) tremor=False signal=NONE has_file=True left=30
+TELL    Mine(1, 1) false (alive here); NoTremor(1, 1) -> Mine(2, 1) false; NoTremor(1, 1) -> Mine(1, 2) false
+ASK     safe=50 mines=[(4, 6), (5, 2), (5, 6), (8, 4)] file_candidates=1[(8, 1)]
+ACTION  EXTRACT (carrying file, at MP)
+END alive=True has_file=True last=EXTRACTED actions_left=29

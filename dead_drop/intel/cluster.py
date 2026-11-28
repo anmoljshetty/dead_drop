@@ -2,16 +2,16 @@
 import numpy as np, pandas as pd
 from sklearn.cluster import KMeans
 from sklearn.metrics import silhouette_score
-from grid import all_cells
+from grid import all_cells, D
 
-def cluster(csv="data/sigint_pings.csv", kmax=5, seed=0):
-    X = pd.read_csv(csv)[["x", "y"]].values
+def cluster(csv=None, kmax=5, seed=0):
+    X = pd.read_csv(csv or D("sigint_pings.csv"))[["x", "y"]].values
     scores = {k: silhouette_score(X, KMeans(k, n_init=10, random_state=seed).fit_predict(X)) for k in range(2, kmax+1)}
     k = max(scores, key=scores.get)
     km = KMeans(k, n_init=10, random_state=seed).fit(X)
     return km, scores, np.bincount(km.labels_)
 
-def file_prior(csv="data/sigint_pings.csv", sigma=1.5):
+def file_prior(csv=None, sigma=1.5):
     """Returns {(row,col): weight} summing to 1: Gaussian bumps at centroids, weighted by cluster size."""
     km, _, sizes = cluster(csv)
     w = {}
